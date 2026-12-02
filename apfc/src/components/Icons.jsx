@@ -10,8 +10,3 @@ export function MenuIcon({ open }) {
   </svg>
 }
 
-export function PlaybackIcon({ playing }) {
-  return <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="currentColor">
-    {playing ? <path d="M5 4h3v12H5zm7 0h3v12h-3z" /> : <path d="m6 3 11 7-11 7z" />}
-  </svg>
-}

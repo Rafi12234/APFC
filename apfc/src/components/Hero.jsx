@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Arrow, PlaybackIcon } from './Icons.jsx'
+import { Arrow } from './Icons.jsx'
 
 const VIDEO_URL = 'https://res.cloudinary.com/oejkoyoi/video/upload/v1796207315/Untitled_video_7.mp4'
 const POSTER_URL = 'https://res.cloudinary.com/oejkoyoi/video/upload/so_0,w_1600,q_auto,f_jpg/v1796207315/Untitled_video_7.jpg'
@@ -7,7 +7,6 @@ const APPOINTMENT_URL = 'mailto:apfc.gazipur@gmail.com?subject=Appointment%20enq
 
 export default function Hero() {
   const videoRef = useRef(null)
-  const [playing, setPlaying] = useState(false)
   const [ready, setReady] = useState(false)
   const [failed, setFailed] = useState(false)
 
@@ -24,13 +23,6 @@ export default function Hero() {
     return () => motion.removeEventListener('change', respectMotion)
   }, [])
 
-  function togglePlayback() {
-    const video = videoRef.current
-    if (!video) return
-    if (video.paused) video.play().catch(() => {})
-    else video.pause()
-  }
-
   return (
     <section className="hero" id="home" aria-labelledby="hero-title">
       <div className="hero-media" aria-hidden="true">
@@ -46,9 +38,8 @@ export default function Hero() {
           preload="auto"
           disablePictureInPicture
           disableRemotePlayback
-          onPlaying={() => { setPlaying(true); setReady(true) }}
-          onPause={() => setPlaying(false)}
-          onError={() => { setFailed(true); setPlaying(false) }}
+          onPlaying={() => setReady(true)}
+          onError={() => setFailed(true)}
         />
         <div className="hero-shade" />
       </div>
@@ -84,9 +75,6 @@ export default function Hero() {
           </div>
           <div className="hero-controls">
             <span className="video-disclosure">AI-generated service illustrations</span>
-            {!failed && <button type="button" className="video-toggle" aria-label={playing ? 'Pause background video' : 'Play background video'} onClick={togglePlayback}>
-              <PlaybackIcon playing={playing} />
-            </button>}
           </div>
         </div>
       </div>
