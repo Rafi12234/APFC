@@ -1,16 +1,18 @@
-# React + Vite
+# APFC website
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React / Vite frontend for Advanced Physiotherapy and Fitness Care.
 
-Currently, two official plugins are available:
+## Run locally
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```sh
+npm ci
+npm run dev
+```
 
-## React Compiler
+Production build: `npm run build`. Lint: `npm run lint`.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Phase 1
 
-## Expanding the ESLint configuration
+Navbar and video hero only. The About, Services and Specialists navigation labels are intentionally inactive until their sections are developed. The appointment and contact links open the leaflet's published email address; no appointment backend is present yet. Replace the temporary APFC wordmark with the approved original logo when supplied.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+The Cloudinary video is muted, looped, inline, and has a first-frame poster, pause control and reduced-motion handling. The AI footage is identified as illustrative.

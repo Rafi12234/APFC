@@ -1,0 +1,85 @@
+import { useEffect, useRef, useState } from 'react'
+import { Arrow, MenuIcon } from './Icons.jsx'
+
+const links = [
+  { label: 'Home', href: '#home' },
+  { label: 'About', href: '#about', future: true },
+  { label: 'Services', href: '#services', future: true },
+  { label: 'Specialists', href: '#specialists', future: true },
+  { label: 'Contact', href: 'mailto:apfc.gazipur@gmail.com' },
+]
+
+const appointmentUrl = 'mailto:apfc.gazipur@gmail.com?subject=Appointment%20enquiry%20%E2%80%94%20APFC'
+
+export default function Navbar() {
+  const [open, setOpen] = useState(false)
+  const toggleRef = useRef(null)
+  const navRef = useRef(null)
+
+  useEffect(() => {
+    if (!open) return
+    function closeOnEscape(event) {
+      if (event.key === 'Escape') {
+        setOpen(false)
+        toggleRef.current?.focus()
+      }
+    }
+    function closeOutside(event) {
+      if (!navRef.current?.contains(event.target)) setOpen(false)
+    }
+    function closeOnDesktop(event) {
+      if (event.matches) setOpen(false)
+    }
+    const desktop = window.matchMedia('(min-width: 1060px)')
+    document.addEventListener('keydown', closeOnEscape)
+    document.addEventListener('pointerdown', closeOutside)
+    desktop.addEventListener('change', closeOnDesktop)
+    return () => {
+      document.removeEventListener('keydown', closeOnEscape)
+      document.removeEventListener('pointerdown', closeOutside)
+      desktop.removeEventListener('change', closeOnDesktop)
+    }
+  }, [open])
+
+  function renderLink(link) {
+    return link.future ? (
+      <span className="nav-link nav-link--pending" aria-disabled="true" title="This section will be added soon">{link.label}</span>
+    ) : (
+      <a className="nav-link" href={link.href} aria-current={link.href === '#home' ? 'page' : undefined} onClick={() => setOpen(false)}>{link.label}</a>
+    )
+  }
+
+  return (
+    <header className="site-header" ref={navRef}>
+      <div className="nav-shell">
+        <a className="brand" href="#home" aria-label="APFC home" onClick={() => setOpen(false)}>
+          <span className="brand-symbol" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none">
+              <path d="M9 32C13 13 26 7 39 8C37 23 27 34 9 32Z" stroke="currentColor" strokeWidth="1.6"/>
+              <path d="M8 39C15 25 24 20 37 10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
+              <path d="M18 27L15 19M24 22L30 23M29 17L27 12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+              <circle cx="12" cy="10" r="3" fill="currentColor"/>
+            </svg>
+          </span>
+          <span className="brand-type">
+            <span className="brand-name">APFC<span>.</span></span>
+            <span className="brand-caption">Physiotherapy &amp; Fitness Care</span>
+          </span>
+        </a>
+        <nav className="desktop-nav" aria-label="Main navigation">
+          {links.map(link => <div key={link.label}>{renderLink(link)}</div>)}
+        </nav>
+        <div className="nav-actions">
+          <a className="nav-appointment" href={appointmentUrl}>Book a visit <Arrow /></a>
+          <button type="button" className="menu-toggle" ref={toggleRef} aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="mobile-navigation" onClick={() => setOpen(value => !value)}>
+            <MenuIcon open={open} />
+          </button>
+        </div>
+      </div>
+      <nav id="mobile-navigation" className="mobile-nav" aria-label="Mobile navigation" hidden={!open}>
+        {links.map(link => <div key={link.label}>{renderLink(link)}</div>)}
+        <a className="mobile-appointment" href={appointmentUrl} onClick={() => setOpen(false)}>Book a visit <Arrow /></a>
+      </nav>
+    </header>
+  )
+}
