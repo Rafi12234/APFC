@@ -3,10 +3,10 @@ import { Arrow, MenuIcon } from './Icons.jsx'
 
 const links = [
   { label: 'Home', href: '#home' },
-  { label: 'About', href: '#about', future: true },
-  { label: 'Services', href: '#services', future: true },
+  { label: 'About', href: '#about' },
+  { label: 'Services', href: '#services' },
   { label: 'Specialists', href: '#specialists', future: true },
-  { label: 'Contact', href: 'mailto:apfc.gazipur@gmail.com' },
+  { label: 'Contact', href: '#contact' },
 ]
 
 const appointmentUrl = 'mailto:apfc.gazipur@gmail.com?subject=Appointment%20enquiry%20%E2%80%94%20APFC'
