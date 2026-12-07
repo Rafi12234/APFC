@@ -13,6 +13,7 @@ export default function Footer() {
           <a href="#about">About APFC</a>
           <a href="#services">Our services</a>
           <a href="#conditions">Conditions we treat</a>
+          <a href="#specialists">Our specialists</a>
         </nav>
         <div className="footer-contact">
           <p>Get in touch</p>

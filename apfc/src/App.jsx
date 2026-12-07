@@ -3,6 +3,7 @@ import Hero from './components/Hero.jsx'
 import About from './components/About.jsx'
 import Services from './components/Services.jsx'
 import Conditions from './components/Conditions.jsx'
+import ClinicalTeam from './components/ClinicalTeam.jsx'
 import Footer from './components/Footer.jsx'
 import './components/body-map.js'
 import './App.css'
@@ -18,6 +19,7 @@ export default function App() {
         <About />
         <Services />
         <Conditions />
+        <ClinicalTeam />
       </main>
       <Footer />
     </>
