@@ -9,9 +9,11 @@ const links = [
   { label: 'Contact', href: '#contact' },
 ]
 
-const appointmentUrl = 'mailto:apfc.gazipur@gmail.com?subject=Appointment%20enquiry%20%E2%80%94%20APFC'
+const appointmentUrl = '#contact'
 
-export default function Navbar() {
+export default function Navbar({ lang = 'en' }) {
+  const bn = lang === 'bn'
+  const labels = { Home:'হোম', About:'পরিচিতি', Services:'সেবাসমূহ', Specialists:'বিশেষজ্ঞ', Contact:'যোগাযোগ' }
   const [open, setOpen] = useState(false)
   const toggleRef = useRef(null)
   const navRef = useRef(null)
@@ -43,9 +45,9 @@ export default function Navbar() {
 
   function renderLink(link) {
     return link.future ? (
-      <span className="nav-link nav-link--pending" aria-disabled="true" title="This section will be added soon">{link.label}</span>
+      <span className="nav-link nav-link--pending" aria-disabled="true" title="This section will be added soon">{bn ? labels[link.label] : link.label}</span>
     ) : (
-      <a className="nav-link" href={link.href} aria-current={link.href === '#home' ? 'page' : undefined} onClick={() => setOpen(false)}>{link.label}</a>
+      <a className="nav-link" href={link.href} aria-current={link.href === '#home' ? 'page' : undefined} onClick={() => setOpen(false)}>{bn ? labels[link.label] : link.label}</a>
     )
   }
 
@@ -70,15 +72,15 @@ export default function Navbar() {
           {links.map(link => <div key={link.label}>{renderLink(link)}</div>)}
         </nav>
         <div className="nav-actions">
-          <a className="nav-appointment" href={appointmentUrl}>Book a visit <Arrow /></a>
-          <button type="button" className="menu-toggle" ref={toggleRef} aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="mobile-navigation" onClick={() => setOpen(value => !value)}>
+          <a className="nav-appointment" href={appointmentUrl}>{bn ? 'অ্যাপয়েন্টমেন্ট' : 'Book a visit'} <Arrow /></a>
+          <button type="button" className="menu-toggle" ref={toggleRef} aria-label={open ? (bn ? 'মেনু বন্ধ করুন' : 'Close menu') : (bn ? 'মেনু খুলুন' : 'Open menu')} aria-expanded={open} aria-controls="mobile-navigation" onClick={() => setOpen(value => !value)}>
             <MenuIcon open={open} />
           </button>
         </div>
       </div>
       <nav id="mobile-navigation" className="mobile-nav" aria-label="Mobile navigation" hidden={!open}>
         {links.map(link => <div key={link.label}>{renderLink(link)}</div>)}
-        <a className="mobile-appointment" href={appointmentUrl} onClick={() => setOpen(false)}>Book a visit <Arrow /></a>
+        <a className="mobile-appointment" href={appointmentUrl} onClick={() => setOpen(false)}>{bn ? 'অ্যাপয়েন্টমেন্ট' : 'Book a visit'} <Arrow /></a>
       </nav>
     </header>
   )

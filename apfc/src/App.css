@@ -113,3 +113,9 @@ a.nav-link:hover::after, .nav-link[aria-current]::after { transform: scaleX(1); 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; transition-duration: .01ms !important; }
 }
+
+/* Keep the floating navigation anchored to the hero, below the new information bar. */
+.apfc-page{position:relative;min-width:0}
+#main-content{--section-space:clamp(52px,6vw,112px);gap:var(--section-space);padding-bottom:var(--section-space)}
+#main-content>section{scroll-margin-top:24px}
+html[lang="bn"] .hero h1{letter-spacing:-.025em;line-height:1.24}
