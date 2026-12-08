@@ -9,7 +9,7 @@ const links = [
   { label: 'Contact', href: '#contact' },
 ]
 
-const appointmentUrl = 'mailto:apfc.gazipur@gmail.com?subject=Appointment%20enquiry%20%E2%80%94%20APFC'
+const appointmentUrl = '#contact'
 
 export default function Navbar() {
   const [open, setOpen] = useState(false)

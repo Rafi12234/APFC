@@ -3,7 +3,7 @@ import { Arrow } from './Icons.jsx'
 
 const VIDEO_URL = 'https://res.cloudinary.com/oejkoyoi/video/upload/v1796207315/Untitled_video_7.mp4'
 const POSTER_URL = 'https://res.cloudinary.com/oejkoyoi/video/upload/so_0,w_1600,q_auto,f_jpg/v1796207315/Untitled_video_7.jpg'
-const APPOINTMENT_URL = 'mailto:apfc.gazipur@gmail.com?subject=Appointment%20enquiry%20%E2%80%94%20APFC'
+const APPOINTMENT_URL = '#contact'
 
 export default function Hero() {
   const videoRef = useRef(null)

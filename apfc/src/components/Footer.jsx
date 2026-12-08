@@ -2,7 +2,7 @@ import './Footer.css'
 
 export default function Footer() {
   return (
-    <footer className="apfc-footer" id="contact">
+    <footer className="apfc-footer" id="footer">
       <div className="footer-top">
         <div className="footer-clinic">
           <a className="footer-brand" href="#home" aria-label="APFC home">APFC<span>.</span></a>
@@ -17,7 +17,7 @@ export default function Footer() {
         </nav>
         <div className="footer-contact">
           <p>Get in touch</p>
-          <a href="mailto:apfc.gazipur@gmail.com">apfc.gazipur@gmail.com</a>
+          <a href="#contact">Appointment &amp; contact</a>
           <a href="https://www.google.com/maps/search/?api=1&query=Advanced+Physiotherapy+and+Fitness+Care+Joydebpur+Gazipur" target="_blank" rel="noopener noreferrer">Find us on Google Maps ↗</a>
         </div>
       </div>

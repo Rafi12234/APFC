@@ -22,3 +22,5 @@
   .apfc-about h2{font-size:clamp(56px,12vw,86px)}
   .apfc-about-story{border-left:0;border-top:1px solid #ffffff57;padding:28px 0 0}
 }
+
+.about-history{margin:20px 0;padding-top:16px;border-top:1px solid #ffffff38}.about-history strong,.about-principles h4{color:#d5e8ad}.about-principles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}.about-principles>div{padding:16px;background:#ffffff10;border:1px solid #ffffff26;border-radius:14px}.about-principles h4{margin:0 0 8px}.about-principles p{font-size:14px;margin:0}@media(max-width:480px){.about-principles{grid-template-columns:1fr}}
