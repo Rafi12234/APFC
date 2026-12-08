@@ -9,9 +9,12 @@ import Footer from './components/Footer.jsx'
 import CareSections, { TopInfo } from './components/CareSections.jsx'
 import './components/body-map.js'
 import './App.css'
+import './components/SiteMotion.css'
+import { useSectionMotion } from './components/useSectionMotion.js'
 
 export default function App() {
   const [lang, setLang] = useState('en')
+  useSectionMotion()
   useEffect(() => { document.documentElement.lang = lang }, [lang])
 
   return (

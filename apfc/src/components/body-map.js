@@ -61,6 +61,9 @@ button,a{font:inherit;cursor:pointer}button:focus-visible,a:focus-visible{outlin
 .choice,.pin:after,.cta{transition:background-color .2s,color .2s,box-shadow .2s,transform .2s}
 .pin:hover:after{transform:scale(1.22)}.choice:hover{box-shadow:0 0 0 1px #b3cba8}.cta:hover{transform:translateY(-2px)}
 }
+@media(hover:hover){.choice:hover,.overview:hover{background:#d5e8ad;color:#183e35;box-shadow:0 4px 12px #0003}.cta:hover{background:#315e43;box-shadow:0 6px 18px #183e3530}.care:hover{background:#e2ebd7;box-shadow:0 6px 18px #183e3516}}
+.care,.overview,.cta{transition:background .25s ease,color .25s ease,box-shadow .25s ease}.details h3{color:#183e35}.concerns li:hover{color:#315e43;background:#f5f8f2}
+@media(prefers-reduced-motion:reduce){.care,.overview,.cta{transition:none}}
 @media(max-width:720px){.layout{grid-template-columns:1fr}.figure{width:min(100%,208px)}.details{gap:18px}}
 .layout{flex:1;gap:0}.atlas,.details{border:0;border-radius:0;padding:clamp(24px,5vw,84px)}
 `

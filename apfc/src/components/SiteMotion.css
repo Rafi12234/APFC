@@ -1,0 +1,45 @@
+
+/* Shared site-wide motion: no layout shifts, no scroll hijacking, no hidden content. */
+:root{--apfc-motion:cubic-bezier(.22,.68,.24,1);--apfc-shadow:0 8px 24px #183e350d;--apfc-shadow-hover:0 15px 36px #183e3521,0 2px 9px #183e350c;--apfc-focus:#85a75a}
+@keyframes section-arrive{from{opacity:.66;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+@keyframes content-arrive{from{opacity:.75;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:no-preference){
+ .site-scroll-in{animation:section-arrive .72s var(--apfc-motion) both}
+ .site-scroll-in .care-heading,.site-scroll-in .conditions-heading,.site-scroll-in .specialists-heading{animation:content-arrive .68s .07s var(--apfc-motion) both}
+ .site-scroll-in .care-shell>div:nth-child(2),.site-scroll-in .care-shell>ol{animation:content-arrive .7s .12s var(--apfc-motion) both}
+}
+.svc-card,.condition-item,.chief-intro,.chief-notes>div,.chief-photo,.specialist-card,.contact-info,.contact-map,.care-card,.technology-tab,.technology-panel,.care-photo,.privacy-copy,.gallery-card,.story-side,.story-panel,.wellness-banner,.library-card,.library-video-note,.resource-video,.faq-side,.faq-row,.about-principles>div{
+ transition:box-shadow .35s var(--apfc-motion),border-color .3s ease,background-color .3s ease,transform .35s var(--apfc-motion);
+}
+.svc-card,.chief-intro,.chief-notes>div,.chief-photo,.specialist-card,.contact-info,.contact-map,.care-card,.technology-panel,.care-photo,.privacy-copy,.gallery-card,.story-side,.story-panel,.wellness-banner,.library-card,.resource-video,.faq-side,.faq-row{box-shadow:var(--apfc-shadow)}
+.specialist-card{transition:flex-grow .55s var(--apfc-motion),box-shadow .35s var(--apfc-motion),filter .35s ease}
+.specialist-card.is-active{box-shadow:0 12px 30px #183e3526,0 0 0 2px #a7c78b}
+.specialist-card>img,.chief-photo img,.wellness-banner img,.svc-banner img{transition:transform .65s var(--apfc-motion),filter .35s ease}
+.condition-item{padding-inline:12px;border-radius:10px}
+.condition-item:focus-visible,.svc-card:focus-within,.technology-tab:focus-visible,.faq-row:focus-within,.gallery-card:focus-visible,.library-card:focus-within{outline:2px solid var(--apfc-focus);outline-offset:3px}
+.svc-card[open],.faq-row.is-open,.technology-tab.is-selected{box-shadow:0 5px 19px #183e3519;border-color:#8eae7d}
+.svc-card[open]{background:#fff}
+.technology-tab.is-selected .care-icon,.faq-row.is-open .faq-plus{background:#d5e8ad;color:#183e35}
+.hero-cta,.nav-appointment,.mobile-appointment,.team-primary,.team-secondary,.care-button,.footer-cta,.svc-copy a,.specialist-details button{transition:transform .25s var(--apfc-motion),background-color .25s ease,box-shadow .25s ease,color .25s ease}
+.care-icon,.journey-number,.privacy-item,.time-options label,.care-filters button,.footer-link-grid a,.footer-contact a,.info-details a,.about-principles>div,.conditions-map-link{transition:background-color .3s ease,color .3s ease,box-shadow .3s ease,transform .3s var(--apfc-motion)}
+.nav-link:focus-visible,.footer-link-grid a:focus-visible,.footer-contact a:focus-visible,.info-details a:focus-visible{border-radius:4px}
+@media(hover:hover){
+ .svc-card:hover,.chief-intro:hover,.chief-notes>div:hover,.contact-info:hover,.contact-map:hover,.care-card:hover,.library-card:hover,.privacy-copy:hover,.faq-side:hover,.resource-video:hover{box-shadow:var(--apfc-shadow-hover);border-color:#a6bf9a;transform:translateY(-3px)}
+ .condition-item:hover{background:#e8eee1;box-shadow:0 6px 18px #183e3514;transform:translateY(-2px)}
+ .technology-tab:hover,.faq-row:hover{box-shadow:var(--apfc-shadow-hover);border-color:#8eae7d}
+ .gallery-card:hover,.care-photo:hover,.chief-photo:hover,.wellness-banner:hover,.specialist-card:hover,.story-panel:hover{box-shadow:var(--apfc-shadow-hover)}
+ .chief-photo:hover img,.wellness-banner:hover img,.svc-banner:hover img,.specialist-card:hover>img{transform:scale(1.035)}
+ .specialist-card:not(.is-active):hover{filter:brightness(1.09)}
+ .hero-cta:hover,.nav-appointment:hover,.mobile-appointment:hover,.team-primary:hover,.team-secondary:hover,.care-button:hover,.footer-cta:hover,.svc-copy a:hover,.specialist-details button:hover{transform:translateY(-2px);box-shadow:0 8px 19px #183e352b}
+ .about-principles>div:hover{background:#ffffff22;box-shadow:0 8px 25px #0002;transform:translateY(-2px)}
+ .care-card:hover .care-icon,.journey-grid li:hover .journey-number,.privacy-item:hover .care-icon,.technology-tab:hover .care-icon{background:#d5e8ad;color:#183e35;box-shadow:0 3px 13px #183e3514;transform:translateY(-2px)}
+ .journey-grid li:hover .journey-content{color:#315e43}
+ .privacy-item:hover{background:#f6f8f2;border-radius:10px}
+ .time-options label:hover,.care-filters button:hover:not([aria-pressed=true]){background:#e8eee1}
+ .footer-link-grid a:hover,.footer-contact a:hover,.info-details a:hover{color:#d5e8ad}
+ .conditions-map-link:hover{color:#426b50;transform:translateX(2px)}
+}
+@media(prefers-reduced-motion:reduce){
+ .site-scroll-in,.site-scroll-in *{animation:none!important;transition:none!important}
+ .svc-card:hover,.condition-item:hover,.care-card:hover,.library-card:hover,.hero-cta:hover,.team-primary:hover,.care-button:hover,.chief-intro:hover,.chief-notes>div:hover,.contact-info:hover,.contact-map:hover,.privacy-copy:hover,.faq-side:hover,.resource-video:hover,.care-card:hover .care-icon,.journey-grid li:hover .journey-number{transform:none}
+}
