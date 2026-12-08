@@ -1,27 +1,20 @@
+import { useRef } from 'react'
 import './Footer.css'
 
-export default function Footer() {
-  return (
-    <footer className="apfc-footer" id="footer">
-      <div className="footer-top">
-        <div className="footer-clinic">
-          <a className="footer-brand" href="#home" aria-label="APFC home">APFC<span>.</span></a>
-          <p>Advanced Physiotherapy and Fitness Care</p>
-          <p>Joydebpur, Gazipur, Bangladesh</p>
-        </div>
-        <nav className="footer-links" aria-label="Footer navigation">
-          <a href="#about">About APFC</a>
-          <a href="#services">Our services</a>
-          <a href="#conditions">Conditions we treat</a>
-          <a href="#specialists">Our specialists</a>
-        </nav>
-        <div className="footer-contact">
-          <p>Get in touch</p>
-          <a href="#contact">Appointment &amp; contact</a>
-          <a href="https://www.google.com/maps/search/?api=1&query=Advanced+Physiotherapy+and+Fitness+Care+Joydebpur+Gazipur" target="_blank" rel="noopener noreferrer">Find us on Google Maps ↗</a>
-        </div>
-      </div>
-      <div className="footer-bottom"><small>© {new Date().getFullYear()} APFC. All rights reserved.</small><a href="#home">Back to top ↑</a></div>
-    </footer>
-  )
+const links=[
+  ['#home','Home','হোম'],['#about','About APFC','পরিচিতি'],['#body-map','Body map','বডি ম্যাপ'],['#services','Services','সেবাসমূহ'],['#conditions','Conditions','সমস্যাসমূহ'],['#chief-consultant','Chief consultant','প্রধান বিশেষজ্ঞ'],['#specialists','Specialists','বিশেষজ্ঞ'],['#technology','Technology','প্রযুক্তি'],['#approaches','Treatment approaches','চিকিৎসা পদ্ধতি'],['#recovery-journey','Recovery journey','পুনরুদ্ধারের যাত্রা'],['#why-apfc','Why APFC','কেন এপিএফসি'],['#womens-privacy','Women’s privacy','নারীদের গোপনীয়তা'],['#gallery','Gallery','গ্যালারি'],['#patient-stories','Patient stories','রোগীর গল্প'],['#wellness','Fitness & wellness','ফিটনেস ও সুস্থতা'],['#health-library','Health library','স্বাস্থ্য লাইব্রেরি'],['#faq','FAQs','সাধারণ জিজ্ঞাসা'],['#contact','Appointment & contact','অ্যাপয়েন্টমেন্ট ও যোগাযোগ']
+]
+export default function Footer({lang='en'}) {
+  const bn=lang==='bn'
+  const t=(en,bangla)=>bn?bangla:en
+  const privacyRef=useRef(null)
+  return <footer className="apfc-footer" id="footer">
+    <div className="footer-top">
+      <div className="footer-clinic"><a className="footer-brand" href="#home" aria-label="APFC home">APFC<span>.</span></a><p>{t('Advanced Physiotherapy and Fitness Care','অ্যাডভান্সড ফিজিওথেরাপি ও ফিটনেস কেয়ার')}</p><p>{t('Joydebpur, Gazipur, Bangladesh','জয়দেবপুর, গাজীপুর, বাংলাদেশ')}</p><a className="footer-cta" href="#contact">{t('Plan a visit','সাক্ষাতের পরিকল্পনা করুন')} ↗</a><p className="footer-sample">{t('Frontend prototype · details subject to confirmation.','নমুনা ফ্রন্টএন্ড · তথ্য যাচাই সাপেক্ষ।')}</p></div>
+      <nav className="footer-navigation" aria-label={t('Footer navigation','ফুটারের নেভিগেশন')}><h3>{t('Explore APFC','এপিএফসি ঘুরে দেখুন')}</h3><div className="footer-link-grid">{links.map(([href,en,bangla])=><a href={href} key={href}>{t(en,bangla)}</a>)}</div></nav>
+      <div className="footer-contact"><h3>{t('Get in touch','যোগাযোগ করুন')}</h3><p>{t('Phone / WhatsApp','ফোন / হোয়াটসঅ্যাপ')}</p><a href="#contact">+880 1XXX-XXXXXX ({t('sample','নমুনা')})</a><p>{t('Opening hours','খোলার সময়')}</p><span>{t('Sat–Thu · 9 AM–8 PM (sample)','শনি–বৃহঃ · সকাল ৯টা–রাত ৮টা (নমুনা)')}</span><a href="https://www.google.com/maps/search/?api=1&query=Joydebpur%2C%20Gazipur%2C%20Bangladesh" target="_blank" rel="noopener noreferrer">{t('Find us on Google Maps','গুগল ম্যাপে দেখুন')} ↗</a><h3>{t('Follow APFC','এপিএফসি অনুসরণ করুন')}</h3><div className="footer-socials" aria-label={t('Social media placeholders','সামাজিক যোগাযোগের নমুনা')}><span title={t('Facebook link pending','ফেসবুক লিংক বাকি')}>Facebook</span><span title={t('Instagram link pending','ইনস্টাগ্রাম লিংক বাকি')}>Instagram</span><span title={t('YouTube link pending','ইউটিউব লিংক বাকি')}>YouTube</span></div><small>{t('Official profiles pending confirmation.','অফিশিয়াল প্রোফাইল যাচাই বাকি।')}</small></div>
+    </div>
+    <div className="footer-bottom"><small>© {new Date().getFullYear()} APFC. {t('All rights reserved.','সর্বস্বত্ব সংরক্ষিত।')}</small><button type="button" className="footer-privacy" onClick={()=>privacyRef.current.showModal()}>{t('Privacy information','গোপনীয়তার তথ্য')}</button><a href="#home">{t('Back to top','উপরে যান')} ↑</a></div>
+    <dialog ref={privacyRef} className="care-reading" aria-labelledby="privacy-title"><div className="reading-top"><span className="care-kicker">{t('Prototype notice','নমুনা নোটিশ')}</span><button className="care-round" type="button" aria-label={t('Close','বন্ধ করুন')} onClick={()=>privacyRef.current.close()}>×</button></div><h2 id="privacy-title">{t('Privacy information','গোপনীয়তার তথ্য')}</h2><p>{t('This frontend prototype does not submit appointment details to a clinic server or store them persistently. Please use sample details only.','এই ফ্রন্টএন্ড নমুনা অ্যাপয়েন্টমেন্টের তথ্য সার্ভারে পাঠায় না বা স্থায়ীভাবে সংরক্ষণ করে না। শুধু নমুনা তথ্য ব্যবহার করুন।')}</p><p>{t('External video and map services may receive network requests according to their own privacy policies. A final clinic privacy policy must be approved before the site is published.','বাহ্যিক ভিডিও ও ম্যাপ সেবা নিজস্ব গোপনীয়তা নীতি অনুযায়ী নেটওয়ার্ক অনুরোধ পেতে পারে। প্রকাশের আগে ক্লিনিকের চূড়ান্ত গোপনীয়তা নীতি অনুমোদন করতে হবে।')}</p><button type="button" className="care-button" onClick={()=>privacyRef.current.close()}>{t('Done','শেষ')}</button></dialog>
+  </footer>
 }

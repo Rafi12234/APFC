@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import Navbar from './components/Navbar.jsx'
 import Hero from './components/Hero.jsx'
 import About from './components/About.jsx'
@@ -5,23 +6,32 @@ import Services from './components/Services.jsx'
 import Conditions from './components/Conditions.jsx'
 import ClinicalTeam from './components/ClinicalTeam.jsx'
 import Footer from './components/Footer.jsx'
+import CareSections, { TopInfo } from './components/CareSections.jsx'
 import './components/body-map.js'
 import './App.css'
 
 export default function App() {
+  const [lang, setLang] = useState('en')
+  useEffect(() => { document.documentElement.lang = lang }, [lang])
+
   return (
     <>
-      <a className="skip-link" href="#main-content">Skip to content</a>
-      <Navbar />
-      <main id="main-content">
-        <Hero />
-        <apfc-body-map id="body-map" />
-        <About />
-        <Services />
-        <Conditions />
-        <ClinicalTeam />
-      </main>
-      <Footer />
+      <a className="skip-link" href="#main-content">{lang === 'bn' ? 'মূল বিষয়বস্তুতে যান' : 'Skip to content'}</a>
+      <TopInfo lang={lang} setLang={setLang} />
+      <div className="apfc-page">
+        <Navbar lang={lang} />
+        <main id="main-content">
+          <Hero lang={lang} />
+          <apfc-body-map id="body-map" lang={lang} />
+          <About lang={lang} />
+          <Services lang={lang} />
+          <Conditions lang={lang} />
+          <ClinicalTeam lang={lang}>
+            <CareSections lang={lang} />
+          </ClinicalTeam>
+        </main>
+        <Footer lang={lang} />
+      </div>
     </>
   )
 }

@@ -9,6 +9,8 @@ const regions = [
   {name:'Ankle & foot', x:386, y:573, concerns:['Ankle stiffness','Foot discomfort when walking'], activity:'walking, balancing or returning to exercise'},
 ]
 
+const regionBn = [["ঘাড়",["ঘাড়ের জড়তা","মাথা ঘোরাতে অস্বস্তি"],"মাথা ঘোরানো বা ডেস্কে বসা"],["কাঁধ",["কাঁধের জড়তা","মাথার ওপর হাত তুলতে অস্বস্তি"],"হাত তোলা বা তাক থেকে কিছু নেওয়া"],["কনুই ও কবজি",["কনুইয়ের অস্বস্তি","কবজির জড়তা"],"কিছু ধরা বা হাত দিয়ে কাজ করা"],["কোমর",["কোমরের ব্যথা","বসার পর জড়তা"],"ঝোঁকা, বসা বা কিছুক্ষণ দাঁড়ানো"],["নিতম্ব",["নিতম্বের জড়তা","সিঁড়িতে অস্বস্তি"],"হাঁটা বা চেয়ার থেকে ওঠা"],["হাঁটু",["হাঁটুর ব্যথা","চলাচলে জড়তা"],"সিঁড়ি ওঠা বা দাঁড়ানো"],["গোড়ালি ও পা",["গোড়ালির জড়তা","হাঁটার সময় পায়ে অস্বস্তি"],"হাঁটা, ভারসাম্য বা ব্যায়ামে ফেরা"]]
+
 // Source-space coordinates keep markers anchored at every display size.
 const mapFrame = {x:185, y:8, width:316, height:607}
 const position = region => ({
@@ -64,6 +66,8 @@ button,a{font:inherit;cursor:pointer}button:focus-visible,a:focus-visible{outlin
 `
 
 class ApfcBodyMap extends HTMLElement {
+  static get observedAttributes() { return ['lang'] }
+  attributeChangedCallback() { this.updateLanguage?.() }
   constructor() {
     super()
     const root = this.attachShadow({mode:'open'})
@@ -92,7 +96,7 @@ class ApfcBodyMap extends HTMLElement {
     }
     const select = (index, zoomIn = true) => {
       if (zoomIn) setView(regions[index])
-      if (current === index) return
+      if (current === index && zoomIn) return
       const r = regions[index]
       Object.assign(root.querySelector('.locator').style,position(r))
       if(current !== null && window.matchMedia('(prefers-reduced-motion: no-preference)').matches){
@@ -103,16 +107,40 @@ class ApfcBodyMap extends HTMLElement {
       }
       current = index
       root.querySelectorAll('[data-region]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.region)===index)))
-      root.querySelector('h3').textContent = r.name
-      root.querySelector('ul').replaceChildren(...r.concerns.map(text=>{
+      const bn = this.getAttribute('lang') === 'bn'
+      const translated = regionBn[index]
+      root.querySelector('h3').textContent = bn ? translated[0] : r.name
+      root.querySelector('ul').replaceChildren(...(bn ? translated[1] : r.concerns).map(text=>{
         const item=document.createElement('li')
         item.textContent=text
         return item
       }))
-      root.querySelector('.care p').textContent = `Tell your physiotherapist how ${r.activity} feels, when the discomfort began, and which activities you want to return to.`
-      root.querySelector('.cta').href='mailto:apfc.gazipur@gmail.com?subject='+encodeURIComponent('APFC appointment enquiry — '+r.name)
+      root.querySelector('.care p').textContent = bn ? translated[2] + ' কতটা কঠিন লাগে, অস্বস্তি কখন শুরু হয়েছে এবং কোন কাজে ফিরতে চান তা ফিজিওথেরাপিস্টকে জানান।' : `Tell your physiotherapist how ${r.activity} feels, when the discomfort began, and which activities you want to return to.`
+      root.querySelector('.cta').href='#contact'
+    }
+    this.updateLanguage = () => {
+      const bn = this.getAttribute('lang') === 'bn'
+      const t = (en,bangla) => bn ? bangla : en
+      root.querySelector('#title').textContent = t('Conditions we treat','যেসব সমস্যা নিয়ে কাজ করি')
+      root.querySelector('.intro').textContent = t('Choose a body area to explore common concerns and prepare for a visit to APFC.','শরীরের একটি অংশ বেছে নিয়ে সাধারণ সমস্যা সম্পর্কে জানুন ও সাক্ষাতের প্রস্তুতি নিন।')
+      root.querySelector('.atlas-tools .label').textContent = t('Explore by body area','শরীরের অংশ অনুযায়ী দেখুন')
+      overview.textContent = t('Show full body','সম্পূর্ণ শরীর দেখুন')
+      root.querySelector('.choices').setAttribute('aria-label',t('Select a body area','শরীরের অংশ নির্বাচন করুন'))
+      root.querySelector('.details .label').textContent = t('Selected area','নির্বাচিত অংশ')
+      const headings=root.querySelectorAll('.details h4')
+      headings[0].textContent=t('Common concerns','সাধারণ সমস্যা')
+      headings[1].textContent=t('Your physiotherapy visit','আপনার ফিজিওথেরাপি সাক্ষাৎ')
+      root.querySelector('.cta').textContent=t('Ask APFC about this area ↗','এই অংশ সম্পর্কে জানুন ↗')
+      root.querySelectorAll('[data-region]').forEach(button=>{
+        const index=Number(button.dataset.region)
+        const label=bn?regionBn[index][0]:regions[index].name
+        if(button.classList.contains('pin')){button.setAttribute('aria-label',label);button.title=label}
+        else button.textContent=label
+      })
+      select(current ?? 1,false)
     }
     root.addEventListener('click',event=>{
+      if(event.target.closest('.cta')) { event.preventDefault(); window.dispatchEvent(new CustomEvent('apfc:appointment',{detail:{service:'Physiotherapy'}})); return }
       const target=event.target.closest('button[data-region]')
       if(target) select(Number(target.dataset.region))
     })
@@ -120,7 +148,7 @@ class ApfcBodyMap extends HTMLElement {
       setView(null)
       root.querySelector('.choice[aria-pressed="true"]').focus({preventScroll:true})
     })
-    select(1, false)
+    this.updateLanguage()
   }
 }
 
