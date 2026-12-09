@@ -1,0 +1,82 @@
+
+.anatomy-section{padding-inline:clamp(20px,6vw,110px);scroll-margin-top:30px;color:#183e35;min-width:0}
+.anatomy-heading{display:flex;align-items:end;justify-content:space-between;gap:clamp(20px,4vw,60px);margin-bottom:clamp(22px,3vw,40px)}
+.anatomy-kicker{font-size:11px;text-transform:uppercase;letter-spacing:.14em;font-weight:750;color:#52715a;line-height:1.5;margin:0 0 12px}
+.anatomy-heading h2{font:500 clamp(38px,5vw,76px)/1.04 'DM Sans',Arial,sans-serif;letter-spacing:-.06em;margin:0}
+.anatomy-heading h2 em,.anatomy-region-detail h3 em{font-family:Georgia,serif;font-weight:400;color:#426b50}
+.anatomy-heading>p{max-width:43ch;color:#4b6356;font-size:clamp(15px,1.25vw,18px);line-height:1.65;margin:0}
+.anatomy-layout{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,.78fr);gap:16px;align-items:start}
+.anatomy-viewer{position:sticky;top:18px;isolation:isolate;background:radial-gradient(ellipse at 50% 40%,#24453d 0%,#102c26 52%,#071e1a 100%);border-radius:26px;overflow:hidden;border:1px solid #49665a;box-shadow:0 15px 42px #183e3525;color:#edf4e9;min-width:0}
+.anatomy-toolbar,.anatomy-viewer-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;font-size:11px;font-weight:650;line-height:1.5}
+.anatomy-toolbar>div{display:flex;align-items:center;gap:8px;letter-spacing:.09em}
+.anatomy-live-dot{width:8px;height:8px;background:#d5e8ad;border-radius:50%;box-shadow:0 0 12px #d5e8ad}
+.anatomy-toolbar button,.anatomy-orbit button{border:1px solid #ffffff45;color:#e8f2e4;background:#ffffff12;border-radius:100px;padding:8px 13px;font-size:12px;min-height:36px}
+.anatomy-layer{display:flex;gap:5px;flex-wrap:wrap;padding:0 18px 10px}
+.anatomy-layer button{border:1px solid #ffffff35;background:#ffffff0c;color:#eff7ed;border-radius:100px;padding:8px 13px;min-height:38px;font-size:12px;transition:background .25s,color .25s,border .25s}
+.anatomy-layer button[aria-pressed=true]{background:#d5e8ad;color:#183e35;border-color:#d5e8ad;box-shadow:0 3px 15px #d5e8ad25}
+.anatomy-stage{height:clamp(490px,65vh,690px);position:relative;overflow:hidden;min-width:0}
+.anatomy-renderer,.anatomy-overlay{position:absolute;inset:0}
+.anatomy-canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline:none}
+.anatomy-canvas:active{cursor:grabbing}
+.anatomy-overlay{pointer-events:none}
+.anatomy-hotspot{position:absolute;visibility:hidden;pointer-events:auto;transform:translate(-50%,-50%);display:flex;align-items:center;gap:5px;padding:0;border:0;background:none;color:#f6fff2;min-width:30px;min-height:30px;z-index:2}
+.anatomy-pin{display:block;width:15px;height:15px;border:2px solid #f5ffdc;background:#cbe8a5;border-radius:50%;box-shadow:0 0 0 5px #d5e8ad38,0 0 18px #d5e8ad9e;transition:transform .2s,background .2s;flex-shrink:0}
+.anatomy-pin-label{display:block;white-space:nowrap;border-radius:100px;padding:5px 9px;background:#123d33e8;border:1px solid #ffffff45;color:#eaf4e5;font-size:11px;font-weight:650;box-shadow:0 3px 12px #0003}
+.anatomy-hotspot:hover .anatomy-pin,.anatomy-hotspot.is-selected .anatomy-pin{background:#ffd36a;transform:scale(1.25);box-shadow:0 0 0 6px #ffd36a44,0 0 20px #ffd36a}
+.anatomy-hotspot.is-selected .anatomy-pin-label{background:#ffd36a;color:#183e35}
+.anatomy-orbit{position:absolute;bottom:12px;right:14px;display:flex;gap:7px;z-index:3}
+.anatomy-orbit button:disabled{opacity:.4;cursor:default}
+.anatomy-viewer-bottom{border-top:1px solid #ffffff24;color:#c6dacb}
+.anatomy-details{min-width:0;background:#fff;border:1px solid #dbe3d7;border-radius:26px;padding:clamp(20px,3vw,38px);box-shadow:0 10px 30px #183e350c}
+.anatomy-detail-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:15px}
+.anatomy-detail-top .anatomy-kicker{margin:0}
+.anatomy-side{display:flex;border:1px solid #cbd7c7;border-radius:100px;padding:3px;gap:3px}
+.anatomy-side button{background:transparent;border:0;border-radius:100px;padding:7px 10px;min-height:32px;color:#183e35;font-size:12px;font-weight:650}
+.anatomy-side button[aria-pressed=true]{background:#183e35;color:#fff}
+.anatomy-region-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:25px}
+.anatomy-region{min-width:0;min-height:48px;border:1px solid #dbe3d7;border-radius:12px;background:#f6f6f0;color:#183e35;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;padding:10px 12px;font-size:13px;font-weight:650;transition:background .25s,border .25s,box-shadow .25s}
+.anatomy-region svg{width:15px;height:15px;flex-shrink:0}
+.anatomy-region[aria-pressed=true]{background:#e8eee1;border-color:#78936e;box-shadow:0 0 0 1px #78936e}
+.anatomy-region:hover,.anatomy-point-list button:hover{border-color:#8ca47b;background:#edf2e6;box-shadow:0 5px 14px #183e3510}
+.anatomy-region-detail{animation:anatomy-detail-in .35s ease both}
+.anatomy-region-detail h3,.anatomy-welcome h3{font:500 clamp(30px,3vw,48px)/1.07 'DM Sans',Arial,sans-serif;letter-spacing:-.045em;margin:0 0 12px}
+.anatomy-region-detail h3 em{font-size:.48em;margin-left:6px}
+.anatomy-region-detail>p,.anatomy-welcome p{font-size:14px;line-height:1.65;color:#4b6356;margin:0 0 18px}
+.anatomy-point-list{display:grid;gap:8px}
+.anatomy-point-list button{display:flex;align-items:center;gap:11px;min-height:58px;width:100%;border:1px solid #dbe3d7;background:white;color:#183e35;border-radius:13px;padding:11px;text-align:left;transition:background .25s,border .25s,box-shadow .25s}
+.anatomy-point-list button[aria-pressed=true]{background:#f2f5e7;border-color:#8ca47b;box-shadow:0 0 0 1px #8ca47b}
+.anatomy-point-number{width:34px;height:34px;border-radius:50%;background:#e8eee1;display:grid;place-items:center;font-size:12px;font-weight:750;flex-shrink:0}
+.anatomy-point-list button[aria-pressed=true] .anatomy-point-number{background:#e7c36a}
+.anatomy-point-list button>span:nth-child(2){flex:1;min-width:0}
+.anatomy-point-list strong{display:block;font-size:13px;overflow-wrap:anywhere}
+.anatomy-point-list small{display:block;color:#526e58;font-size:11px;margin-top:4px}
+.anatomy-point-list svg{width:16px;flex-shrink:0}
+.anatomy-selection{margin-top:16px;padding:18px;background:#e8eee1;border-radius:14px;animation:anatomy-detail-in .3s ease both}
+.anatomy-selection .anatomy-kicker{margin-bottom:6px}
+.anatomy-selection h4{margin:0 0 8px;font-size:18px}
+.anatomy-selection p{margin:0;color:#4b6356;line-height:1.6;font-size:14px}
+.anatomy-selection small{display:block;font-size:11px;margin-top:10px;overflow-wrap:anywhere}
+.anatomy-welcome{padding:25px 0 12px;border-top:1px solid #dbe3d7}
+.anatomy-welcome-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:15px;background:#e8eee1;font-size:28px;margin-bottom:16px}
+.anatomy-disclaimer{padding:14px;margin:20px 0 16px;border:1px solid #dbe3d7;border-radius:12px;font-size:12px;line-height:1.6;color:#526e58}
+.anatomy-book{width:100%}
+.anatomy-credit{font-size:11px;color:#526e58;line-height:1.6;margin:13px 0 0}
+.anatomy-credit a{text-decoration:underline;text-underline-offset:3px}
+.anatomy-load{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;background:radial-gradient(ellipse,#24453d,#102c26);padding:28px;z-index:4}
+.anatomy-load strong{font-size:20px}
+.anatomy-load p{max-width:36ch;color:#ccddcf;font-size:13px;line-height:1.6;margin:0}
+.anatomy-load-spinner{width:42px;height:42px;border:3px solid #ffffff30;border-top-color:#d5e8ad;border-radius:50%;animation:anatomy-spin 1s linear infinite}
+.anatomy-load-symbol{width:44px;height:44px;border-radius:50%;border:1px solid #d5e8ad;display:grid;place-items:center;font-size:26px}
+.anatomy-load progress{width:min(180px,100%);accent-color:#d5e8ad}
+.anatomy-load button{background:#d5e8ad;color:#183e35;border:0;border-radius:100px;padding:10px 16px}
+@keyframes anatomy-spin{to{transform:rotate(360deg)}}
+@keyframes anatomy-detail-in{from{opacity:.4;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:980px){.anatomy-layout{grid-template-columns:1fr}.anatomy-viewer{position:relative;top:auto}.anatomy-stage{height:clamp(470px,68vh,650px)}.anatomy-heading{display:block}.anatomy-heading>p{margin-top:16px}}
+@media(max-width:520px){.anatomy-section{padding-inline:16px}.anatomy-stage{height:440px}.anatomy-toolbar,.anatomy-viewer-bottom{padding:12px}.anatomy-toolbar>div{font-size:9px}.anatomy-layer{padding-inline:12px}.anatomy-layer button{font-size:11px;padding:7px 9px}.anatomy-details{padding:18px;border-radius:20px}.anatomy-pin-label{font-size:9px;padding:4px 6px}.anatomy-pin{width:12px;height:12px}.anatomy-orbit{bottom:8px;right:9px}.anatomy-region{font-size:12px;padding:10px}.anatomy-viewer{border-radius:20px}}
+@media(prefers-reduced-motion:reduce){.anatomy-section *{animation:none!important;transition:none!important}}
+
+/* Anchor the marker dot itself to the projected mesh coordinate. */
+.anatomy-hotspot{transform:translate(-7.5px,-50%)}
+.anatomy-hotspot:focus-visible{outline:2px solid #ffd36a;outline-offset:3px;border-radius:12px}
+@media(hover:hover){.anatomy-toolbar button:hover,.anatomy-layer button:hover,.anatomy-orbit button:hover{background:#d5e8ad;color:#183e35;box-shadow:0 5px 18px #0003}.anatomy-details:hover{box-shadow:0 13px 34px #183e3516}.anatomy-side button:not([aria-pressed=true]):hover{background:#e8eee1}}
+@media(max-width:520px){.anatomy-hotspot{transform:translate(-6px,-50%)}}
