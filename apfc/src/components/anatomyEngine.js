@@ -90,6 +90,7 @@ export async function mountAnatomy(host,overlay,callbacks,signal){
     const p=region.points[index],name=meshName(p[1],whichSide)
     return pointCache.get(region.id+':'+index+':'+whichSide)||anchor(name,p[4]||undefined)
   }
+  function angleFor(region,whichSide){return region.focus==='midline'?region.angle:region.angle*(whichSide==='left'?1:-1)}
   function move(target,dist,angle){
     const from=new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target))
     const delta=Math.atan2(Math.sin(angle-from.theta),Math.cos(angle-from.theta))
@@ -117,10 +118,18 @@ export async function mountAnatomy(host,overlay,callbacks,signal){
     const region=regions.find(r=>r.id===id)
     selected=region?meshName(region.anchor,side):null
     refresh()
+    if(region&&ready)moveCamera(regionAnchor(region,side),region.height,angleFor(region,side))
   }
   function focusPoint(region,index,whichSide){
     const p=region.points[index];if(!p)return
     selected=meshName(p[1],whichSide);refresh()
+    if(ready)moveCamera(pointAnchor(region,index,whichSide)||regionAnchor(region,whichSide),Math.max(.26,region.height*.88),angleFor(region,whichSide))
+  }
+  function focusPicked(record,hit,region){
+    selected=record.name;refresh()
+    const angle=region?angleFor(region,side):new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target)).theta
+    moveCamera(hit.point,Math.max(.26,region?region.height*.88:.45),angle)
+    callbacks.structure(displayName(record.name),record.layer)
   }
   function setMarkers(next){markers=next;request()}
   function updateMarkers(){
@@ -171,12 +180,12 @@ export async function mountAnatomy(host,overlay,callbacks,signal){
       const region=regions.find(r=>r.id===regionId)
       const index=region?.points.findIndex(p=>meshName(p[1],side)===name)
       if(index>=0){callbacks.point(index);return}
-      selected=name;refresh();callbacks.structure(displayName(name),record.layer);return
+      focusPicked(record,hit,region);return
     }
     const whichSide=name.endsWith('.l')?'left':name.endsWith('.r')?'right':hit.point.x>=0?'left':'right'
     const nearest=regions.map(region=>({region,distance:regionAnchor(region,whichSide).distanceToSquared(hit.point)})).sort((a,b)=>a.distance-b.distance)[0]
     if(nearest)callbacks.region(nearest.region.id,whichSide)
-    selected=name;refresh();callbacks.structure(displayName(name),record.layer)
+    focusPicked(record,hit,nearest?.region)
   }
   function hover(event){
     if(event.pointerType!=='mouse'||event.buttons||transition||!ready){hideTooltip();return}
