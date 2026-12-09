@@ -80,3 +80,13 @@
 .anatomy-hotspot:focus-visible{outline:2px solid #ffd36a;outline-offset:3px;border-radius:12px}
 @media(hover:hover){.anatomy-toolbar button:hover,.anatomy-layer button:hover,.anatomy-orbit button:hover{background:#d5e8ad;color:#183e35;box-shadow:0 5px 18px #0003}.anatomy-details:hover{box-shadow:0 13px 34px #183e3516}.anatomy-side button:not([aria-pressed=true]):hover{background:#e8eee1}}
 @media(max-width:520px){.anatomy-hotspot{transform:translate(-6px,-50%)}}
+
+.anatomy-view-modes{display:flex;flex-wrap:wrap;gap:6px;padding:0 18px 12px;border-bottom:1px solid #ffffff18}
+.anatomy-view-modes button{color:#dbe9de;background:#ffffff0a;border:1px solid #ffffff35;border-radius:8px;padding:7px 11px;font-size:11px;min-height:36px;transition:background .2s,color .2s}
+.anatomy-view-modes button[aria-pressed=true]{color:#fff;background:#4a6b53;border-color:#a5c596}
+.anatomy-view-modes button:disabled{opacity:.4;cursor:default}
+.anatomy-mesh-tooltip{position:absolute;left:0;top:0;z-index:3;pointer-events:none;display:none;max-width:min(220px,70%);background:#102e27ee;color:#eff6eb;border:1px solid #ffffff42;border-radius:8px;padding:7px 10px;font-size:12px;line-height:1.45;box-shadow:0 4px 18px #0005}
+.anatomy-stage{height:clamp(480px,62vh,680px)}
+.anatomy-orbit{flex-wrap:wrap;justify-content:end}
+@media(hover:hover){.anatomy-view-modes button:not(:disabled):hover{background:#d5e8ad;color:#183e35}}
+@media(max-width:520px){.anatomy-view-modes{padding-inline:12px}.anatomy-stage{height:440px}}
