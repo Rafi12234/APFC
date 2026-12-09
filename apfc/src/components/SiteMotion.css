@@ -1,12 +1,11 @@
 
 /* Shared site-wide motion: no layout shifts, no scroll hijacking, no hidden content. */
 :root{--apfc-motion:cubic-bezier(.22,.68,.24,1);--apfc-shadow:0 8px 24px #183e350d;--apfc-shadow-hover:0 15px 36px #183e3521,0 2px 9px #183e350c;--apfc-focus:#85a75a}
-@keyframes section-arrive{from{opacity:.66;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
-@keyframes content-arrive{from{opacity:.75;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
+/* Keep section geometry, sticky positioning and WebGL compositing stable.
+   The heading alone receives a short, one-time entrance. */
+@keyframes content-arrive{from{opacity:.9;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:no-preference){
- .site-scroll-in{animation:section-arrive .72s var(--apfc-motion) both}
- .site-scroll-in .care-heading,.site-scroll-in .conditions-heading,.site-scroll-in .specialists-heading{animation:content-arrive .68s .07s var(--apfc-motion) both}
- .site-scroll-in .care-shell>div:nth-child(2),.site-scroll-in .care-shell>ol{animation:content-arrive .7s .12s var(--apfc-motion) both}
+ .site-scroll-in h2:not(dialog h2),.site-scroll-in.apfc-footer .footer-brand{animation:content-arrive .55s var(--apfc-motion)}
 }
 .svc-card,.condition-item,.chief-intro,.chief-notes>div,.chief-photo,.specialist-card,.contact-info,.contact-map,.care-card,.technology-tab,.technology-panel,.care-photo,.privacy-copy,.gallery-card,.story-side,.story-panel,.wellness-banner,.library-card,.library-video-note,.resource-video,.faq-side,.faq-row,.about-principles>div{
  transition:box-shadow .35s var(--apfc-motion),border-color .3s ease,background-color .3s ease,transform .35s var(--apfc-motion);
@@ -40,6 +39,6 @@
  .conditions-map-link:hover{color:#426b50;transform:translateX(2px)}
 }
 @media(prefers-reduced-motion:reduce){
- .site-scroll-in,.site-scroll-in *{animation:none!important;transition:none!important}
+ .site-scroll-in h2:not(dialog h2),.site-scroll-in.apfc-footer .footer-brand{animation:none!important}
  .svc-card:hover,.condition-item:hover,.care-card:hover,.library-card:hover,.hero-cta:hover,.team-primary:hover,.care-button:hover,.chief-intro:hover,.chief-notes>div:hover,.contact-info:hover,.contact-map:hover,.privacy-copy:hover,.faq-side:hover,.resource-video:hover,.care-card:hover .care-icon,.journey-grid li:hover .journey-number{transform:none}
 }
