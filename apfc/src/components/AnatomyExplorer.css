@@ -90,3 +90,5 @@
 .anatomy-orbit{flex-wrap:wrap;justify-content:end}
 @media(hover:hover){.anatomy-view-modes button:not(:disabled):hover{background:#d5e8ad;color:#183e35}}
 @media(max-width:520px){.anatomy-view-modes{padding-inline:12px}.anatomy-stage{height:440px}}
+
+.anatomy-view-label{display:inline-flex;align-items:center;min-height:30px;padding:5px 12px;border-radius:100px;background:#d5e8ad;color:#183e35;font-size:12px;font-weight:650}

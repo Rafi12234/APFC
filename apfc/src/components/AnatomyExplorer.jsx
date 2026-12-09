@@ -1,49 +1,40 @@
 import { useEffect, useRef, useState } from 'react'
 import { Arrow } from './Icons.jsx'
-import { regions, meshName, textFor } from './anatomyRegions.js'
+import { regions, textFor } from './anatomyRegions.js'
 import { mountAnatomy } from './anatomyEngine.js'
 import './AnatomyExplorer.css'
 
-const layers=[['surface',['Muscles','পেশি']],['skeleton',['Bones & joints','হাড় ও জয়েন্ট']],['nerves',['Nerves','স্নায়ু']],['skin',['Skin','ত্বক']],['circulation',['Blood vessels','রক্তনালি']],['organs',['Organs','অঙ্গ']]]
 const license='https://github.com/ArianArsenal/anatomy-explorer/tree/8375d6ce7fec36e677c0eda66cae829ba55a4717'
 export default function AnatomyExplorer({lang='en'}){
   const t=pair=>textFor(pair,lang)
   const host=useRef(null),overlay=useRef(null),engine=useRef(null),actions=useRef({})
-  const [regionId,setRegionId]=useState(null),[side,setSide]=useState('left'),[point,setPoint]=useState(null),[layer,setLayer]=useState('surface')
+  const [regionId,setRegionId]=useState(null),[side,setSide]=useState('left'),[point,setPoint]=useState(null)
   const [status,setStatus]=useState('idle'),[progress,setProgress]=useState(null),[count,setCount]=useState(0),[attempt,setAttempt]=useState(0)
   const [picked,setPicked]=useState(null)
-  const [display,setDisplay]=useState('normal')
   const region=regions.find(item=>item.id===regionId)
   const selected=region?.points[point]
   const ready=status==='ready'
   const view=useRef(null)
   function chooseRegion(id,whichSide=side){
-    setRegionId(id);setSide(whichSide);setPoint(null);setPicked(null);setLayer('surface');setDisplay('normal')
+    setRegionId(id);setSide(whichSide);setPoint(null);setPicked(null)
     engine.current?.focusRegion(id,whichSide)
   }
   function choosePoint(index){
     if(!region)return
-    setPoint(index);setPicked(null);setLayer(region.points[index][2]);setDisplay('isolate')
+    setPoint(index);setPicked(null)
     engine.current?.focusPoint(region,index,side)
   }
   function chooseSide(value){
     if(region){chooseRegion(region.id,value)}
     else setSide(value)
   }
-  function reset(){setRegionId(null);setPoint(null);setPicked(null);setLayer('surface');setDisplay('normal');engine.current?.reset()}
-  function changeLayer(value){setLayer(value);setPoint(null);setPicked(null);setDisplay('normal');engine.current?.setLayer(value,true)}
-  function changeDisplay(value){setDisplay(value);engine.current?.setDisplay(value)}
+  function reset(){setRegionId(null);setPoint(null);setPicked(null);engine.current?.reset()}
   // Latest React actions are used by the imperative WebGL event handlers.
-  useEffect(()=>{actions.current={region:chooseRegion,point:choosePoint,structure:(name,type)=>{setPoint(null);setPicked({name,type})}}})
+  useEffect(()=>{actions.current={region:chooseRegion,point:choosePoint,structure:name=>{setPoint(null);setPicked({name})}}})
   useEffect(()=>{
     const node=view.current
     if(!node)return
-    let started=false
     const controller=new AbortController()
-    let observer
-    function start(){
-      if(started||controller.signal.aborted)return
-      started=true;observer?.disconnect()
       setStatus('loading');setProgress(null)
       mountAnatomy(host.current,overlay.current,{
         progress:setProgress,
@@ -51,18 +42,13 @@ export default function AnatomyExplorer({lang='en'}){
         error:()=>setStatus('error'),
         region:(id,whichSide)=>actions.current.region?.(id,whichSide),
         point:index=>actions.current.point?.(index),
-        structure:(name,type)=>actions.current.structure?.(name,type),
+        structure:name=>actions.current.structure?.(name),
       },controller.signal).then(value=>{
         if(controller.signal.aborted){value?.dispose();return}
         engine.current=value
         if(value)setStatus('ready')
       }).catch(()=>{if(!controller.signal.aborted)setStatus('error')})
-    }
-    if('IntersectionObserver' in window){
-      observer=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting))start()},{rootMargin:'250px'})
-      observer.observe(node)
-    }else start()
-    return()=>{observer?.disconnect();controller.abort();engine.current=null}
+    return()=>{controller.abort();engine.current=null}
   },[attempt])
   const markers=region?region.points.map((p,index)=>({key:'p'+index,label:p[0],index,selected:point===index})):regions.map(r=>({key:r.id,label:r.name,id:r.id}))
   useEffect(()=>{
@@ -70,21 +56,19 @@ export default function AnatomyExplorer({lang='en'}){
     const api=engine.current
     api.setMarkers(region?region.points.map((p,index)=>({key:'p'+index,position:()=>api.pointAnchor(region,index,side)})):regions.map(r=>({key:r.id,position:()=>api.regionAnchor(r,side)})))
   },[ready,region,side])
-  // Restore requested selection when the deferred model finishes downloading.
+  // Restore requested selection after the initial model download.
   useEffect(()=>{
     if(!ready||!engine.current)return
-    if(region){engine.current.focusRegion(region.id,side);if(point!==null)engine.current.focusPoint(region,point,side);else engine.current.setLayer(layer);engine.current.setDisplay(display)}
-    else engine.current.setLayer(layer)
+    if(region){engine.current.focusRegion(region.id,side);if(point!==null)engine.current.focusPoint(region,point,side)}
     // Run on readiness only; regular state changes drive the scene via event handlers.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   },[ready])
   return <section className="anatomy-section" id="body-map" aria-labelledby="anatomy-title">
-    <div className="anatomy-heading"><div><p className="anatomy-kicker">{t(['06 / Interactive anatomy','০৬ / ইন্টারঅ্যাকটিভ অ্যানাটমি'])}</p><h2 id="anatomy-title">{t(['Explore the','ঘুরে দেখুন'])} <em>{t(['human body.','মানবদেহ।'])}</em></h2></div><p>{t(['Select a region, rotate the model and zoom into individual bones, muscles, ligaments and nerves. Explore locations to discuss with your physiotherapist.','অংশ নির্বাচন, মডেল ঘোরানো এবং হাড়, পেশি, লিগামেন্ট ও স্নায়ুর বিস্তারিত দেখুন। ফিজিওথেরাপিস্টের সঙ্গে আলোচনার স্থানগুলো জানুন।'])}</p></div>
+    <div className="anatomy-heading"><div><p className="anatomy-kicker">{t(['06 / Interactive anatomy','০৬ / ইন্টারঅ্যাকটিভ অ্যানাটমি'])}</p><h2 id="anatomy-title">{t(['Explore the','ঘুরে দেখুন'])} <em>{t(['human body.','মানবদেহ।'])}</em></h2></div><p>{t(['Explore the blood vessel view and select an anatomical location to highlight it. Rotate or zoom manually to see more detail.','রক্তনালির দৃশ্য দেখুন এবং কোনো অংশ নির্বাচন করে হাইলাইট করুন। বিস্তারিত দেখতে মডেল ঘোরান বা জুম করুন।'])}</p></div>
     <div className="anatomy-layout">
       <div className="anatomy-viewer" ref={view}>
         <div className="anatomy-toolbar"><div><span className="anatomy-live-dot"/>{t(['3D ANATOMY EXPLORER','থ্রিডি অ্যানাটমি এক্সপ্লোরার'])}</div><button type="button" onClick={reset}>{t(['Full body','সম্পূর্ণ শরীর'])} ↺</button></div>
-        <div className="anatomy-layer" role="group" aria-label={t(['Anatomical layers','অ্যানাটমির স্তর'])}>{layers.map(([value,label])=><button type="button" key={value} aria-pressed={layer===value} onClick={()=>changeLayer(value)}>{t(label)}</button>)}</div>
-        <div className="anatomy-view-modes" role="group" aria-label={t(['Display mode','প্রদর্শন মোড'])}>{[['normal',['Normal','স্বাভাবিক']],['xray',['X-ray style','এক্স-রে দৃশ্য']],['isolate',['Focus structure','গঠন আলাদা করুন']]].map(([value,label])=><button type="button" key={value} disabled={!ready||(value==='isolate'&&point===null&&!picked)} aria-pressed={display===value} onClick={()=>changeDisplay(value)}>{t(label)}</button>)}</div>
+        <div className="anatomy-layer"><span className="anatomy-view-label">{t(['Blood vessels','রক্তনালি'])}</span></div>
         <div className="anatomy-stage">
           <div ref={host} className="anatomy-renderer"/>
           <div ref={overlay} className="anatomy-overlay">{ready&&markers.map(marker=><button type="button" className={'anatomy-hotspot '+(marker.selected?'is-selected':'')} data-hotspot={marker.key} key={marker.key} onClick={()=>region?choosePoint(marker.index):chooseRegion(marker.id)} aria-label={t(marker.label)} title={t(marker.label)}><span className="anatomy-pin"/><span className="anatomy-pin-label">{region?marker.index+1:t(marker.label)}</span></button>)}</div>
@@ -98,10 +82,10 @@ export default function AnatomyExplorer({lang='en'}){
         <div className="anatomy-region-grid">{regions.map(item=><button type="button" key={item.id} className="anatomy-region" aria-pressed={regionId===item.id} onClick={()=>chooseRegion(item.id)}>{t(item.name)} <Arrow diagonal={false}/></button>)}</div>
         {region?<div className="anatomy-region-detail" key={region.id}>
           <h3>{t(region.name)} <em>{region.focus==='midline'?'':side==='left'?t(['Left','বাম']):t(['Right','ডান'])}</em></h3>
-          <p>{t(['Explore the marked anatomical locations. Select a point to focus its actual structure and change the visible layer. Choose Normal to restore surrounding anatomy.','চিহ্নিত অ্যানাটমির স্থানগুলো দেখুন। একটি পয়েন্ট বেছে নিলে গঠনটি আলাদা করে দেখাবে। স্বাভাবিক মোডে আশপাশের অ্যানাটমি দেখুন।'])}</p>
-          <div className="anatomy-point-list">{region.points.map((p,index)=><button key={p[1]} type="button" aria-pressed={point===index} onClick={()=>choosePoint(index)}><span className="anatomy-point-number">{String(index+1).padStart(2,'0')}</span><span><strong>{t(p[0])}</strong><small>{t(layers.find(l=>l[0]===p[2])[1])}</small></span><Arrow/></button>)}</div>
-          {selected&&<article className="anatomy-selection" aria-live="polite" key={selected[1]}><p className="anatomy-kicker">{t(['Highlighted structure','হাইলাইট করা গঠন'])}</p><h4>{t(selected[0])}</h4><p>{t(selected[3])}</p><small lang="en">{meshName(selected[1],side)}</small></article>}
-          {picked&&<article className="anatomy-selection" aria-live="polite"><p className="anatomy-kicker">{t(['Selected mesh','নির্বাচিত মেশ'])}</p><h4 lang="en">{picked.name}</h4><p lang="en">{picked.type}</p></article>}
+          <p>{t(['Select a marked location to highlight its structure while keeping the surrounding anatomy visible.','চিহ্নিত স্থান নির্বাচন করে গঠনটি হাইলাইট করুন। আশপাশের অ্যানাটমি দৃশ্যমান থাকবে।'])}</p>
+          <div className="anatomy-point-list">{region.points.map((p,index)=><button key={p[1]} type="button" aria-pressed={point===index} onClick={()=>choosePoint(index)}><span className="anatomy-point-number">{String(index+1).padStart(2,'0')}</span><span><strong>{t(p[0])}</strong></span><Arrow/></button>)}</div>
+          {selected&&<article className="anatomy-selection" aria-live="polite" key={selected[1]}><p className="anatomy-kicker">{t(['Highlighted structure','হাইলাইট করা গঠন'])}</p><h4>{t(selected[0])}</h4><p>{t(selected[3])}</p></article>}
+          {picked&&<article className="anatomy-selection" aria-live="polite"><p className="anatomy-kicker">{t(['Highlighted structure','হাইলাইট করা গঠন'])}</p><h4 lang="en">{picked.name}</h4></article>}
         </div>:<div className="anatomy-welcome"><span className="anatomy-welcome-icon">◎</span><h3>{t(['Start with a region.','একটি অংশ দিয়ে শুরু করুন।'])}</h3><p>{t(['Choose a label on the body or use the buttons above to explore detailed anatomical locations.','শরীরের লেবেল বা ওপরের বাটন থেকে বিস্তারিত স্থান বেছে নিন।'])}</p></div>}
         <div className="anatomy-disclaimer">{t(['Educational reference, not a diagnosis or a map of your personal pain. Actual causes and treatment require clinical assessment.','শিক্ষামূলক রেফারেন্স, রোগ নির্ণয় বা ব্যক্তিগত ব্যথার মানচিত্র নয়। প্রকৃত কারণ ও চিকিৎসার জন্য মূল্যায়ন প্রয়োজন।'])}</div>
         <button type="button" className="team-primary anatomy-book" onClick={()=>window.dispatchEvent(new CustomEvent('apfc:appointment',{detail:{service:'Physiotherapy'}}))}>{t(['Discuss with a physiotherapist','ফিজিওথেরাপিস্টের সঙ্গে আলোচনা করুন'])} <Arrow/></button>

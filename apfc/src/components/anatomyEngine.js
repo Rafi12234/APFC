@@ -7,7 +7,7 @@ const BASE='https://raw.githubusercontent.com/ArianArsenal/anatomy-explorer/8375
 const FILES={skeleton:3725408,muscles:4003932,nerves:2666148,skin:1164120,arteries:1734356,veins:904764,organs:1310144}
 const TOTAL=Object.values(FILES).reduce((a,b)=>a+b,0)
 const PALETTE={skin:0xc99679,nail:0xe8c9b9,hair:0x493427,bone:0xe9dcc2,tooth:0xf6eee0,tooth_root:0xd7c3a5,cartilage:0xc8d8d2,tendon:0xe8e1d0,muscle:0xa5413d,artery:0xb82e36,vein:0x4760ad,nerve:0xf1d9a0,brain:0xd5a29b,brain_white:0xe8dac9,eye:0xf3ede4,iris:0x594635,cornea:0xe7eeeb,fat:0xe3be79,heart:0x9c3739,lung:0xdba4a2,liver:0x783f3b,kidney:0x8c4444,organ:0xc08c7f}
-const MODE={surface:['skeleton','muscles'],skeleton:['skeleton'],nerves:['skeleton','nerves'],skin:['skin'],circulation:['skeleton','arteries','veins'],organs:['skeleton','organs']}
+const VISIBLE_LAYERS=new Set(['skeleton','arteries','veins'])
 const displayName=name=>name.replace(/\.([lr])$/,(_,s)=>s==='l'?' (left)':' (right)')
 // Upstream circulation file names and several vessel names do not consistently agree.
 // Keep both sets together and classify explicit vessel names for color rather than asserting one file is purely arterial.
@@ -55,7 +55,7 @@ export async function mountAnatomy(host,overlay,callbacks,signal){
   const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),projected=new THREE.Vector3(),spherical=new THREE.Spherical()
   const motion=window.matchMedia('(prefers-reduced-motion: reduce)')
   let disposed=false,ready=false,frame=0,transition=null,dirty=true,width=1,height=1,visible=true
-  let mode='surface',display='normal',selected=null,regionId=null,side='left',markers=[],downAt=null,lastHover=0
+  let selected=null,regionId=null,side='left',markers=[],downAt=null,lastHover=0
   let resizeObserver,viewObserver
   function request(){dirty=true;if(!disposed&&visible&&!frame)frame=requestAnimationFrame(draw)}
   function resize(){width=Math.max(1,host.clientWidth);height=Math.max(1,host.clientHeight);renderer.setSize(width,height,false);camera.aspect=width/height;camera.updateProjectionMatrix();request()}
@@ -90,7 +90,6 @@ export async function mountAnatomy(host,overlay,callbacks,signal){
     const p=region.points[index],name=meshName(p[1],whichSide)
     return pointCache.get(region.id+':'+index+':'+whichSide)||anchor(name,p[4]||undefined)
   }
-  function angleFor(region,whichSide){return region.focus==='midline'?region.angle:region.angle*(whichSide==='left'?1:-1)}
   function move(target,dist,angle){
     const from=new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target))
     const delta=Math.atan2(Math.sin(angle-from.theta),Math.cos(angle-from.theta))
@@ -100,41 +99,33 @@ export async function mountAnatomy(host,overlay,callbacks,signal){
   function moveCamera(target,h,angle){move(target,fit(h),angle)}
   const gold=new THREE.Color(0xffd16b)
   function refresh(){
-    const visibleLayers=MODE[mode]||MODE.surface
     for(const batch of batches){
       const {layer,records}=batch.userData
-      const selectedHere=records.some(r=>r.name===selected)
-      batch.visible=display==='isolate'&&selected?selectedHere:visibleLayers.includes(layer)||selectedHere
-      const ghost=display==='xray'
-      if(batch.material.transparent!==ghost){batch.material.transparent=ghost;batch.material.needsUpdate=true}
-      batch.material.opacity=ghost?(selectedHere ? .38 : .16):1
-      batch.material.depthWrite=!ghost
-      batch.renderOrder=ghost?(layer==='skin'?4:layer==='muscles'?3:2):0
+      const baseVisible=VISIBLE_LAYERS.has(layer)
+      batch.visible=baseVisible||records.some(r=>r.name===selected)
       for(const r of records){
         const active=r.name===selected
-        batch.setVisibleAt(r.instanceId,display==='isolate'&&selected?active:visibleLayers.includes(layer)||active)
+        batch.setVisibleAt(r.instanceId,baseVisible||active)
         batch.setColorAt(r.instanceId,active?gold:r.color)
       }
     }
     request()
   }
-  function reset(){regionId=null;selected=null;mode='surface';display='normal';refresh();if(ready)moveCamera(new THREE.Vector3(0,1,0),2.24,0)}
+  function reset(){regionId=null;selected=null;refresh();if(ready)moveCamera(new THREE.Vector3(0,1,0),2.24,0)}
   function focusRegion(id,whichSide){
-    regionId=id;side=whichSide;selected=null;mode='surface';display='normal';refresh()
-    const region=regions.find(r=>r.id===id);if(region&&ready)moveCamera(regionAnchor(region,side),region.height,angleFor(region,side))
+    regionId=id;side=whichSide
+    const region=regions.find(r=>r.id===id)
+    selected=region?meshName(region.anchor,side):null
+    refresh()
   }
-  function setLayer(value,clearSelection=false){if(clearSelection){selected=null;display='normal'}mode=value;refresh()}
-  function setDisplay(value){display=value==='isolate'&&!selected?'normal':value;refresh()}
   function focusPoint(region,index,whichSide){
     const p=region.points[index];if(!p)return
-    selected=meshName(p[1],whichSide);mode=p[2];display='isolate';refresh()
-    moveCamera(pointAnchor(region,index,whichSide)||regionAnchor(region,whichSide),Math.max(.26,region.height*.88),angleFor(region,whichSide))
+    selected=meshName(p[1],whichSide);refresh()
   }
   function setMarkers(next){markers=next;request()}
   function updateMarkers(){
     for(const marker of markers){
       const el=overlay.querySelector('[data-hotspot="'+marker.key+'"]');if(!el)continue
-      if(display==='isolate'&&selected&&!el.classList.contains('is-selected')){el.style.visibility='hidden';continue}
       const target=marker.position?.();if(!target){el.style.visibility='hidden';continue}
       projected.copy(target).project(camera)
       const inside=projected.z>-1&&projected.z<1&&Math.abs(projected.x)<1.04&&Math.abs(projected.y)<1.04
@@ -185,6 +176,7 @@ export async function mountAnatomy(host,overlay,callbacks,signal){
     const whichSide=name.endsWith('.l')?'left':name.endsWith('.r')?'right':hit.point.x>=0?'left':'right'
     const nearest=regions.map(region=>({region,distance:regionAnchor(region,whichSide).distanceToSquared(hit.point)})).sort((a,b)=>a.distance-b.distance)[0]
     if(nearest)callbacks.region(nearest.region.id,whichSide)
+    selected=name;refresh();callbacks.structure(displayName(name),record.layer)
   }
   function hover(event){
     if(event.pointerType!=='mouse'||event.buttons||transition||!ready){hideTooltip();return}
@@ -287,6 +279,6 @@ export async function mountAnatomy(host,overlay,callbacks,signal){
     }
     entries.length=0;byPart.clear()
     ready=true;reset();callbacks.progress(100);callbacks.ready(parts.size);request()
-    return {focusRegion,focusPoint,reset,setLayer,setDisplay,setMarkers,anchor,pointAnchor,regionAnchor,rotate:angle=>move(controls.target,camera.position.distanceTo(controls.target),angle),zoom:factor=>{const offset=new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));move(controls.target,offset.radius*factor,offset.theta)},dispose}
+    return {focusRegion,focusPoint,reset,setMarkers,anchor,pointAnchor,regionAnchor,rotate:angle=>move(controls.target,camera.position.distanceTo(controls.target),angle),zoom:factor=>{const offset=new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));move(controls.target,offset.radius*factor,offset.theta)},dispose}
   }catch(error){dispose();throw error}
 }
