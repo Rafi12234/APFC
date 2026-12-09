@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Arrow, MenuIcon } from './Icons.jsx'
+import { TopInfo } from './CareSections.jsx'
 
 const links = [
   { label: 'Home', href: '#home' },
@@ -11,7 +12,7 @@ const links = [
 
 const appointmentUrl = '#contact'
 
-export default function Navbar({ lang = 'en' }) {
+export default function Navbar({ lang = 'en', setLang }) {
   const bn = lang === 'bn'
   const labels = { Home:'হোম', About:'পরিচিতি', Services:'সেবাসমূহ', Specialists:'বিশেষজ্ঞ', Contact:'যোগাযোগ' }
   const [open, setOpen] = useState(false)
@@ -68,11 +69,12 @@ export default function Navbar({ lang = 'en' }) {
             <span className="brand-caption">Physiotherapy &amp; Fitness Care</span>
           </span>
         </a>
+        <TopInfo lang={lang} setLang={setLang} />
         <nav className="desktop-nav" aria-label="Main navigation">
           {links.map(link => <div key={link.label}>{renderLink(link)}</div>)}
         </nav>
         <div className="nav-actions">
-          <a className="nav-appointment" href={appointmentUrl}>{bn ? 'অ্যাপয়েন্টমেন্ট' : 'Book a visit'} <Arrow /></a>
+          <a className="nav-appointment" href={appointmentUrl} onClick={() => setOpen(false)}>{bn ? 'অ্যাপয়েন্টমেন্ট' : 'Book a visit'} <Arrow /></a>
           <button type="button" className="menu-toggle" ref={toggleRef} aria-label={open ? (bn ? 'মেনু বন্ধ করুন' : 'Close menu') : (bn ? 'মেনু খুলুন' : 'Open menu')} aria-expanded={open} aria-controls="mobile-navigation" onClick={() => setOpen(value => !value)}>
             <MenuIcon open={open} />
           </button>

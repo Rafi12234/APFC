@@ -114,8 +114,59 @@ a.nav-link:hover::after, .nav-link[aria-current]::after { transform: scaleX(1); 
   *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; transition-duration: .01ms !important; }
 }
 
-/* Keep the floating navigation anchored to the hero, below the new information bar. */
+/* Shared page layout. */
 .apfc-page{position:relative;min-width:0}
 #main-content{--section-space:clamp(52px,6vw,112px);gap:var(--section-space);padding-bottom:var(--section-space)}
 #main-content>section{scroll-margin-top:24px}
 html[lang="bn"] .hero h1{letter-spacing:-.025em;line-height:1.24}
+
+/* One integrated clinic header, in normal page flow. */
+.site-header{position:relative;top:auto;left:auto;transform:none;width:100%;background:linear-gradient(120deg,#123d33,#0e3028);border-bottom:1px solid #ffffff22;box-shadow:0 5px 20px #08281f18}
+.site-header .nav-shell{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"brand info info" "brand navigation actions";column-gap:clamp(18px,3vw,48px);row-gap:0;align-items:center;max-width:1700px;min-height:0;padding:13px clamp(20px,5vw,90px) 12px;margin:0 auto;border:0;border-radius:0;background:transparent;box-shadow:none;isolation:auto;backdrop-filter:none;-webkit-backdrop-filter:none}
+.site-header .nav-shell::before{display:none}
+.site-header .brand{grid-area:brand;align-self:center;gap:11px}
+.site-header .brand-symbol{width:48px;height:48px;border-color:#d5e8ad65;background:#ffffff07}
+.site-header .brand-symbol svg{width:35px;height:35px}
+.site-header .brand-name{font-size:32px}
+.site-header .brand-caption{font-size:11px;color:#dce8db}
+.site-header .info-bar{grid-area:info;background:none;min-width:0;border-bottom:1px solid #ffffff20;color:#dce8db}
+.site-header .info-inner{max-width:none;margin:0;padding:0 0 9px;gap:12px;align-items:center}
+.site-header .info-details{display:flex;align-items:center;gap:8px clamp(12px,1.6vw,26px);font-size:12px;line-height:1.5}
+.site-header .info-details>a,.site-header .info-details>span{display:inline-flex!important;gap:7px}
+.site-header .info-details small{font-size:10px}
+.site-header .info-language{padding:2px;gap:2px}
+.site-header .info-language button{min-height:32px;padding:5px 10px}
+.site-header .desktop-nav{grid-area:navigation;gap:clamp(13px,2vw,32px);justify-content:flex-start;min-width:0;padding-top:8px}
+.site-header .nav-link{min-height:42px}
+.site-header .desktop-nav .nav-link{color:#eef5ed;font-size:14px}
+.site-header .desktop-nav .nav-link:hover{color:#d5e8ad}
+.site-header .nav-actions{grid-area:actions;justify-self:end;padding-top:8px}
+.site-header .nav-appointment{min-height:42px;white-space:nowrap}
+.site-header .mobile-nav{top:100%;left:auto;right:clamp(12px,3vw,28px);width:min(400px,calc(100% - 24px));max-height:min(70dvh,540px);border-radius:0 0 20px 20px;background:#123d33;backdrop-filter:none;-webkit-backdrop-filter:none}
+.hero-inner{padding-top:clamp(48px,8vh,100px)}
+.hero{min-height:max(650px,calc(100svh - 125px))}
+@media(max-width:1059px){
+ .site-header .nav-shell{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand actions" "info info";padding:13px clamp(14px,4vw,38px) 10px;column-gap:12px;row-gap:10px}
+ .site-header .brand-symbol{width:40px;height:40px}.site-header .brand-symbol svg{width:30px;height:30px}
+ .site-header .brand-name{font-size:28px}.site-header .brand-caption{font-size:10px}
+ .site-header .nav-actions{padding:0}
+ .site-header .info-bar{border-bottom:0;border-top:1px solid #ffffff20}
+ .site-header .info-inner{padding:8px 0 0}
+ .site-header .info-details{gap:5px 16px}
+ .hero{min-height:max(650px,calc(100svh - 150px))}
+}
+@media(max-width:600px){
+ .site-header .nav-shell{padding:10px 14px}
+ .site-header .brand-name{font-size:25px}.site-header .brand-caption{font-size:9px}
+ .site-header .info-details{font-size:10.5px;display:grid;gap:4px}
+ .site-header .info-details svg{width:13px;height:13px}
+ .site-header .info-inner{gap:8px;align-items:center}
+ .site-header .info-language button{min-height:32px;padding:5px 8px;font-size:11px}
+ .hero-inner{padding-top:46px}
+ .hero{min-height:max(640px,calc(100svh - 155px))}
+}
+@media(min-width:1060px) and (max-width:1250px){
+ .site-header .nav-shell{column-gap:20px;padding-inline:24px}
+ .site-header .desktop-nav{gap:16px}
+ .site-header .info-details{gap:6px 12px;font-size:11px}
+}

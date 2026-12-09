@@ -165,14 +165,17 @@ export default function ClinicalTeam({ children, lang='en' }) {
         <div className="specialist-cards">
           {careAreas.map((area, index) => (
             <article key={area.title} className={active === index ? 'specialist-card is-active' : 'specialist-card'}>
-              <img src={area.image} alt="" loading="lazy" />
+              <img src={area.image} alt="" loading="lazy" decoding="async" />
               <button type="button" className="specialist-toggle" onClick={() => setActive(index)} aria-expanded={active === index} aria-controls={'specialist-details-' + index}>
                 <span className="specialist-title">{t(area.name,profileBn[index][0])}</span>
                 <span className="specialist-expand" aria-hidden="true">{active === index ? '−' : '+'}</span>
               </button>
-              <div className="specialist-details" id={'specialist-details-' + index} hidden={active !== index}>
+              <div className="specialist-details" id={'specialist-details-' + index} aria-hidden={active !== index} inert={active !== index ? true : undefined}>
+                <div className="specialist-details-inner">
+                  <div className="specialist-expanded-name" aria-hidden="true">{t(area.name,profileBn[index][0])}</div>
                 <h3>{t(area.role,profileBn[index][1])}</h3><p>{t(area.qualifications,profileBn[index][2])} · {t(area.experience,profileBn[index][3])}</p><p><strong>{t('Expertise:','বিশেষ দক্ষতা:')}</strong> {t(area.expertise,profileBn[index][4])}</p><p>{t(area.description,profileBn[index][5])}</p>
-                <button type="button" onClick={() => requestVisit(area.title)}>{t('Request a visit','সাক্ষাতের অনুরোধ')} <Arrow /></button>
+                <button type="button" tabIndex={active === index ? 0 : -1} onClick={() => requestVisit(area.title)}>{t('Request a visit','সাক্ষাতের অনুরোধ')} <Arrow /></button>
+                </div>
               </div>
             </article>
           ))}

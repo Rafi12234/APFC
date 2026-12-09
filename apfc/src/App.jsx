@@ -6,7 +6,7 @@ import Services from './components/Services.jsx'
 import Conditions from './components/Conditions.jsx'
 import ClinicalTeam from './components/ClinicalTeam.jsx'
 import Footer from './components/Footer.jsx'
-import CareSections, { TopInfo } from './components/CareSections.jsx'
+import CareSections from './components/CareSections.jsx'
 import AnatomyExplorer from './components/AnatomyExplorer.jsx'
 import './App.css'
 import './components/SiteMotion.css'
@@ -20,9 +20,8 @@ export default function App() {
   return (
     <>
       <a className="skip-link" href="#main-content">{lang === 'bn' ? 'মূল বিষয়বস্তুতে যান' : 'Skip to content'}</a>
-      <TopInfo lang={lang} setLang={setLang} />
       <div className="apfc-page">
-        <Navbar lang={lang} />
+        <Navbar lang={lang} setLang={setLang} />
         <main id="main-content">
           <Hero lang={lang} />
           <AnatomyExplorer lang={lang} />

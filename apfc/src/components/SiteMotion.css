@@ -11,7 +11,7 @@
  transition:box-shadow .35s var(--apfc-motion),border-color .3s ease,background-color .3s ease,transform .35s var(--apfc-motion);
 }
 .svc-card,.chief-intro,.chief-notes>div,.chief-photo,.specialist-card,.contact-info,.contact-map,.care-card,.technology-panel,.care-photo,.privacy-copy,.gallery-card,.story-side,.story-panel,.wellness-banner,.library-card,.resource-video,.faq-side,.faq-row{box-shadow:var(--apfc-shadow)}
-.specialist-card{transition:flex-grow .55s var(--apfc-motion),box-shadow .35s var(--apfc-motion),filter .35s ease}
+.specialist-card{transition:flex-grow 760ms cubic-bezier(.22,.7,.24,1),min-height 760ms cubic-bezier(.22,.7,.24,1),box-shadow .4s ease,filter .4s ease}
 .specialist-card.is-active{box-shadow:0 12px 30px #183e3526,0 0 0 2px #a7c78b}
 .specialist-card>img,.chief-photo img,.wellness-banner img,.svc-banner img{transition:transform .65s var(--apfc-motion),filter .35s ease}
 .condition-item{padding-inline:12px;border-radius:10px}
