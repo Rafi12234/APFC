@@ -8,18 +8,35 @@ const choose = (lang, pair) => pair[lang === 'bn' ? 1 : 0]
 const mapUrl = 'https://www.google.com/maps/search/?api=1&query=Joydebpur%2C%20Gazipur%2C%20Bangladesh'
 const demo = ['Prototype content · confirm details before publishing.', 'নমুনা তথ্য · প্রকাশের আগে যাচাই করুন।']
 
-export function TopInfo({lang, setLang}) {
+export function ClinicInfo({lang, setLang}) {
   const t = pair => choose(lang, pair)
-  return <div className="info-bar" aria-label={t(['Clinic information','ক্লিনিকের তথ্য'])}>
-    <div className="info-inner">
-      <div className="info-details">
-        <a href="#contact"><Mark name="phone" /> <span>+880 1XXX-XXXXXX <small>({t(['sample','নমুনা'])})</small></span></a>
-        <span className="info-hours"><Mark name="clock" /> {t(['Sat–Thu · 9 AM–8 PM (sample)','শনি–বৃহঃ · সকাল ৯টা–রাত ৮টা (নমুনা)'])}</span>
-        <a href={mapUrl} target="_blank" rel="noopener noreferrer"><Mark name="pin" /> {t(['Joydebpur, Gazipur','জয়দেবপুর, গাজীপুর'])}</a>
+  return <section className="clinic-info-section" aria-labelledby="clinic-info-title">
+    <div className="clinic-info-panel">
+      <div className="clinic-info-heading">
+        <div><p className="clinic-info-kicker">{t(['Visit APFC','এপিএফসিতে আসুন'])}</p><h2 id="clinic-info-title">{t(['Here to help.','আপনার পাশে আছি।'])}</h2></div>
+        <div className="clinic-language" role="group" aria-label={t(['Website language','ওয়েবসাইটের ভাষা'])}>
+          <button type="button" aria-pressed={lang==='en'} onClick={()=>setLang('en')} lang="en">EN</button>
+          <button type="button" aria-pressed={lang==='bn'} onClick={()=>setLang('bn')} lang="bn">বাংলা</button>
+        </div>
       </div>
-      <div className="info-language" role="group" aria-label={t(['Language','ভাষা'])}><button type="button" aria-pressed={lang==='en'} onClick={()=>setLang('en')} lang="en">EN</button><button type="button" aria-pressed={lang==='bn'} onClick={()=>setLang('bn')} lang="bn">বাংলা</button></div>
+      <div className="clinic-info-grid">
+        <a className="clinic-info-item" href="#contact">
+          <span className="clinic-info-icon"><Mark name="phone"/></span>
+          <span className="clinic-info-copy"><small>{t(['Phone / WhatsApp','ফোন / হোয়াটসঅ্যাপ'])}</small><strong>+880 1XXX-XXXXXX</strong><span>{t(['Sample contact','নমুনা যোগাযোগ'])}</span></span>
+          <Arrow/>
+        </a>
+        <div className="clinic-info-item">
+          <span className="clinic-info-icon"><Mark name="clock"/></span>
+          <span className="clinic-info-copy"><small>{t(['Opening hours','খোলার সময়'])}</small><strong>{t(['Sat–Thu · 9 AM–8 PM','শনি–বৃহঃ · সকাল ৯টা–রাত ৮টা'])}</strong><span>{t(['Sample schedule','নমুনা সময়সূচি'])}</span></span>
+        </div>
+        <a className="clinic-info-item" href={mapUrl} target="_blank" rel="noopener noreferrer">
+          <span className="clinic-info-icon"><Mark name="pin"/></span>
+          <span className="clinic-info-copy"><small>{t(['Our location','আমাদের অবস্থান'])}</small><strong>{t(['Joydebpur, Gazipur','জয়দেবপুর, গাজীপুর'])}</strong><span>{t(['View approximate area','আনুমানিক এলাকা দেখুন'])}</span></span>
+          <Arrow/>
+        </a>
+      </div>
     </div>
-  </div>
+  </section>
 }
 
 function Mark({name}) {
