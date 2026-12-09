@@ -4,7 +4,7 @@ import { regions, meshName } from './anatomyRegions.js'
 
 const CDN='https://esm.sh/three@0.180.0'
 const BASE='https://raw.githubusercontent.com/ArianArsenal/anatomy-explorer/8375d6ce7fec36e677c0eda66cae829ba55a4717/public/models/'
-const FILES={skeleton:3725408,muscles:4003932,nerves:2666148,skin:1164120,arteries:1734356,veins:904764,organs:1310144}
+const FILES={skeleton:3725408,arteries:1734356,veins:904764,muscles:4003932,nerves:2666148}
 const TOTAL=Object.values(FILES).reduce((a,b)=>a+b,0)
 const PALETTE={skin:0xc99679,nail:0xe8c9b9,hair:0x493427,bone:0xe9dcc2,tooth:0xf6eee0,tooth_root:0xd7c3a5,cartilage:0xc8d8d2,tendon:0xe8e1d0,muscle:0xa5413d,artery:0xb82e36,vein:0x4760ad,nerve:0xf1d9a0,brain:0xd5a29b,brain_white:0xe8dac9,eye:0xf3ede4,iris:0x594635,cornea:0xe7eeeb,fat:0xe3be79,heart:0x9c3739,lung:0xdba4a2,liver:0x783f3b,kidney:0x8c4444,organ:0xc08c7f}
 const VISIBLE_LAYERS=new Set(['skeleton','arteries','veins'])
@@ -55,7 +55,7 @@ export async function mountAnatomy(host,overlay,callbacks,signal){
   const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),projected=new THREE.Vector3(),spherical=new THREE.Spherical()
   const motion=window.matchMedia('(prefers-reduced-motion: reduce)')
   let disposed=false,ready=false,frame=0,transition=null,dirty=true,width=1,height=1,visible=true
-  let selected=null,regionId=null,side='left',markers=[],downAt=null,lastHover=0
+  let selected=null,regionId=null,side='left',markers=[],downAt=null,lastHover=0,pendingPoint=null
   let resizeObserver,viewObserver
   function request(){dirty=true;if(!disposed&&visible&&!frame)frame=requestAnimationFrame(draw)}
   function resize(){width=Math.max(1,host.clientWidth);height=Math.max(1,host.clientHeight);renderer.setSize(width,height,false);camera.aspect=width/height;camera.updateProjectionMatrix();request()}
@@ -112,9 +112,9 @@ export async function mountAnatomy(host,overlay,callbacks,signal){
     }
     request()
   }
-  function reset(){regionId=null;selected=null;refresh();if(ready)moveCamera(new THREE.Vector3(0,1,0),2.24,0)}
+  function reset(){pendingPoint=null;regionId=null;selected=null;refresh();if(ready)moveCamera(new THREE.Vector3(0,1,0),2.24,0)}
   function focusRegion(id,whichSide){
-    regionId=id;side=whichSide
+    pendingPoint=null;regionId=id;side=whichSide
     const region=regions.find(r=>r.id===id)
     selected=region?meshName(region.anchor,side):null
     refresh()
@@ -123,10 +123,12 @@ export async function mountAnatomy(host,overlay,callbacks,signal){
   function focusPoint(region,index,whichSide){
     const p=region.points[index];if(!p)return
     selected=meshName(p[1],whichSide);refresh()
-    if(ready)moveCamera(pointAnchor(region,index,whichSide)||regionAnchor(region,whichSide),Math.max(.26,region.height*.88),angleFor(region,whichSide))
+    const target=pointAnchor(region,index,whichSide)
+    pendingPoint=target?null:{region,index,whichSide,name:selected}
+    if(ready&&target)moveCamera(target,Math.max(.26,region.height*.88),angleFor(region,whichSide))
   }
   function focusPicked(record,hit,region){
-    selected=record.name;refresh()
+    pendingPoint=null;selected=record.name;refresh()
     const angle=region?angleFor(region,side):new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target)).theta
     moveCamera(hit.point,Math.max(.26,region?region.height*.88:.45),angle)
     callbacks.structure(displayName(record.name),record.layer)
@@ -214,6 +216,8 @@ export async function mountAnatomy(host,overlay,callbacks,signal){
       loaded[layer]=Math.min(FILES[layer],event.loaded)
       if(!disposed)callbacks.progress(Math.min(98,Math.round(Object.values(loaded).reduce((a,b)=>a+b,0)/TOTAL*100)))
     })
+    loaded[layer]=FILES[layer]
+    if(!disposed)callbacks.progress(Math.min(98,Math.round(Object.values(loaded).reduce((a,b)=>a+b,0)/TOTAL*100)))
     try{
       if(disposed||signal.aborted)return
       const json=gltf.parser.json;gltf.scene.updateMatrixWorld(true)
@@ -231,17 +235,8 @@ export async function mountAnatomy(host,overlay,callbacks,signal){
       geos.forEach(g=>g.dispose());mats.forEach(m=>m.dispose())
     }
   }
-  try{
-    // Limited concurrency reduces peak decoding memory, especially on phones.
-    const files=Object.keys(FILES)
-    for(let i=0;i<files.length;i+=2){await Promise.all([loadLayer(files[i]),...(files[i+1]?[loadLayer(files[i+1])]:[])]);if(disposed||signal.aborted)return null}
-    const box=new THREE.Box3()
-    for(const e of entries.filter(e=>e.layer==='skin'))box.union(e.geometry.boundingBox)
-    if(box.isEmpty())throw Error('Skin reference bounds missing')
-    const size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3())
-    if(!Number.isFinite(size.y)||size.y<=0)throw Error('Invalid anatomy bounds')
-    const scale=2/size.y,transform=new THREE.Matrix4().makeScale(scale,scale,scale)
-    transform.setPosition(-center.x*scale,-box.min.y*scale,-center.z*scale)
+  let transform
+  function buildEntries(){
     const buckets=new Map(),byPart=new Map()
     for(const e of entries){
       e.geometry.applyMatrix4(transform);e.geometry.computeBoundingBox()
@@ -251,15 +246,12 @@ export async function mountAnatomy(host,overlay,callbacks,signal){
       if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push(e)
       if(!byPart.has(e.name))byPart.set(e.name,[]);byPart.get(e.name).push(e.geometry)
     }
-    // Fail rather than silently aim at the wrong part if the catalog ever changes.
-    const missing=regions.flatMap(r=>[r.anchor,...r.points.map(p=>p[1])]).flatMap(n=>['left','right'].map(s=>meshName(n,s))).filter(n=>!parts.has(n))
-    if(missing.length)throw Error('Missing named anatomical structures: '+missing.join(', '))
     // Snap regional markers to a nearby actual vertex, not a guessed screen coordinate.
     const vertex=new THREE.Vector3()
     for(const region of regions)for(const whichSide of ['left','right'])for(let index=0;index<region.points.length;index++){
       const p=region.points[index],name=meshName(p[1],whichSide)
       const target=p[5]?regionAnchor(region,whichSide):anchor(name,p[4]||undefined)
-      if(!target)continue
+      if(!target||!byPart.has(name))continue
       let best=Infinity,bestPoint=null
       for(const geo of byPart.get(name)||[]){
         const attr=geo.attributes.position,step=Math.max(1,Math.floor(attr.count/20000))
@@ -286,8 +278,55 @@ export async function mountAnatomy(host,overlay,callbacks,signal){
       }
       batches.push(batch);root.add(batch)
     }
+
     entries.length=0;byPart.clear()
-    ready=true;reset();callbacks.progress(100);callbacks.ready(parts.size);request()
+    refresh()
+    callbacks.ready(parts.size)
+    if(pendingPoint&&selected===pendingPoint.name&&parts.has(pendingPoint.name)){
+      const {region,index,whichSide}=pendingPoint
+      focusPoint(region,index,whichSide)
+    }
+  }
+  async function loadRemaining(){
+    try{
+      // Prioritize the actual circulation view; hidden detail meshes come afterwards.
+      await Promise.all([loadLayer('arteries'),loadLayer('veins')])
+      if(disposed||signal.aborted)return
+      buildEntries()
+      callbacks.stage('circulation')
+      await Promise.all([loadLayer('muscles'),loadLayer('nerves')])
+      if(disposed||signal.aborted)return
+      buildEntries()
+    // Fail rather than silently aim at the wrong part if the catalog ever changes.
+    const missing=regions.flatMap(r=>[r.anchor,...r.points.map(p=>p[1])]).flatMap(n=>['left','right'].map(s=>meshName(n,s))).filter(n=>!parts.has(n))
+    if(missing.length)throw Error('Missing named anatomical structures: '+missing.join(', '))
+
+      callbacks.progress(100)
+      callbacks.stage('complete')
+    }catch(error){
+      if(!disposed&&!signal.aborted)callbacks.detailError?.()
+    }
+  }
+  try{
+    // Use the skeleton as the shared coordinate reference for every source layer.
+    // Render it immediately, without waiting for unrelated geometry.
+    await loadLayer('skeleton')
+    if(disposed||signal.aborted)return null
+    const box=new THREE.Box3()
+    for(const e of entries)box.union(e.geometry.boundingBox)
+    if(box.isEmpty())throw Error('Skeleton reference bounds missing')
+    const size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3())
+    if(!Number.isFinite(size.y)||size.y<=0)throw Error('Invalid anatomy bounds')
+    const scale=2/size.y
+    transform=new THREE.Matrix4().makeScale(scale,scale,scale)
+    transform.setPosition(-center.x*scale,-box.min.y*scale,-center.z*scale)
+    buildEntries()
+    ready=true
+    camera.position.set(0,1,fit(2.24))
+    controls.target.set(0,1,0);controls.update()
+    refresh()
+    callbacks.stage('skeleton')
+    void loadRemaining()
     return {focusRegion,focusPoint,reset,setMarkers,anchor,pointAnchor,regionAnchor,rotate:angle=>move(controls.target,camera.position.distanceTo(controls.target),angle),zoom:factor=>{const offset=new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));move(controls.target,offset.radius*factor,offset.theta)},dispose}
   }catch(error){dispose();throw error}
 }

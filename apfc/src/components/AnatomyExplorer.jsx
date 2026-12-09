@@ -11,6 +11,7 @@ export default function AnatomyExplorer({lang='en'}){
   const [regionId,setRegionId]=useState(null),[side,setSide]=useState('left'),[point,setPoint]=useState(null)
   const [status,setStatus]=useState('idle'),[progress,setProgress]=useState(null),[count,setCount]=useState(0),[attempt,setAttempt]=useState(0)
   const [picked,setPicked]=useState(null)
+  const [stage,setStage]=useState('skeleton'),[detailError,setDetailError]=useState(false)
   const region=regions.find(item=>item.id===regionId)
   const selected=region?.points[point]
   const ready=status==='ready'
@@ -35,10 +36,12 @@ export default function AnatomyExplorer({lang='en'}){
     const node=view.current
     if(!node)return
     const controller=new AbortController()
-      setStatus('loading');setProgress(null)
+      setStatus('loading');setProgress(null);setStage('skeleton');setDetailError(false)
       mountAnatomy(host.current,overlay.current,{
         progress:setProgress,
         ready:setCount,
+        stage:setStage,
+        detailError:()=>setDetailError(true),
         error:()=>setStatus('error'),
         region:(id,whichSide)=>actions.current.region?.(id,whichSide),
         point:index=>actions.current.point?.(index),
@@ -72,9 +75,10 @@ export default function AnatomyExplorer({lang='en'}){
         <div className="anatomy-stage">
           <div ref={host} className="anatomy-renderer"/>
           <div ref={overlay} className="anatomy-overlay">{ready&&markers.map(marker=><button type="button" className={'anatomy-hotspot '+(marker.selected?'is-selected':'')} data-hotspot={marker.key} key={marker.key} onClick={()=>region?choosePoint(marker.index):chooseRegion(marker.id)} aria-label={t(marker.label)} title={t(marker.label)}><span className="anatomy-pin"/><span className="anatomy-pin-label">{region?marker.index+1:t(marker.label)}</span></button>)}</div>
-          {!ready&&<div className="anatomy-load" role="status"><span className={status==='error'?'anatomy-load-symbol':'anatomy-load-spinner'}>{status==='error'?'!':''}</span><strong>{status==='error'?t(['3D viewer unavailable','থ্রিডি ভিউয়ার পাওয়া যাচ্ছে না']):t(['Loading detailed anatomy','বিস্তারিত অ্যানাটমি লোড হচ্ছে'])}</strong><p>{status==='error'?t(['Check your connection or WebGL support. Region descriptions are still available.','ইন্টারনেট বা WebGL সমর্থন পরীক্ষা করুন। অংশের বিবরণ পড়া যাবে।']):t(['Loading seven anatomical layers (about 15.5 MB).','সাতটি অ্যানাটমি স্তর লোড হচ্ছে (প্রায় ১৫.৫ এমবি)।'])}</p>{progress!==null&&status==='loading'&&<progress max="100" value={progress}/>}{status==='error'&&<button type="button" onClick={()=>{setStatus('idle');setAttempt(n=>n+1)}}>{t(['Retry 3D viewer','আবার চেষ্টা করুন'])}</button>}</div>}
+          {!ready&&<div className="anatomy-load" role="status"><span className={status==='error'?'anatomy-load-symbol':'anatomy-load-spinner'}>{status==='error'?'!':''}</span><strong>{status==='error'?t(['3D viewer unavailable','থ্রিডি ভিউয়ার পাওয়া যাচ্ছে না']):t(['Loading detailed anatomy','বিস্তারিত অ্যানাটমি লোড হচ্ছে'])}</strong><p>{status==='error'?t(['Check your connection or WebGL support. Region descriptions are still available.','ইন্টারনেট বা WebGL সমর্থন পরীক্ষা করুন। অংশের বিবরণ পড়া যাবে।']):t(['Preparing the interactive skeleton first. Blood vessels and other details will follow.','প্রথমে ইন্টারঅ্যাকটিভ কঙ্কাল প্রস্তুত হচ্ছে। এরপর রক্তনালি ও অন্যান্য অংশ যুক্ত হবে।'])}</p>{progress!==null&&status==='loading'&&<progress max="100" value={progress}/>}{status==='error'&&<button type="button" onClick={()=>{setStatus('idle');setAttempt(n=>n+1)}}>{t(['Retry 3D viewer','আবার চেষ্টা করুন'])}</button>}</div>}
           <div className="anatomy-orbit"><button type="button" disabled={!ready} onClick={()=>engine.current?.zoom(0.8)} aria-label={t(['Zoom in','জুম ইন'])}>+</button><button type="button" disabled={!ready} onClick={()=>engine.current?.zoom(1.25)} aria-label={t(['Zoom out','জুম আউট'])}>−</button><button type="button" disabled={!ready} onClick={()=>engine.current?.rotate(0)}>{t(['Front','সামনে'])}</button><button type="button" disabled={!ready} onClick={()=>engine.current?.rotate(Math.PI)}>{t(['Back','পেছনে'])}</button></div>
         </div>
+        {ready&&(stage!=='complete'||detailError)&&<div className="anatomy-background-status" role="status"><span>{detailError?t(['Some details could not load.','কিছু অংশ লোড হয়নি।']):stage==='skeleton'?t(['Adding blood vessels…','রক্তনালি যুক্ত হচ্ছে…']):t(['Preparing additional selectable structures…','অন্যান্য অংশ প্রস্তুত হচ্ছে…'])}</span>{!detailError&&<progress max="100" value={progress??0}/>}{detailError&&<button type="button" onClick={()=>{setStatus('idle');setAttempt(n=>n+1)}}>{t(['Retry','আবার চেষ্টা করুন'])}</button>}</div>}
         <div className="anatomy-viewer-bottom"><span>{t(['Drag to rotate · Ctrl + scroll / pinch to zoom','ঘোরাতে টানুন · জুম করতে Ctrl + স্ক্রল / পিঞ্চ করুন'])}</span>{ready&&<span>{count} {t(['named structures','নামযুক্ত গঠন'])}</span>}</div>
       </div>
       <div className="anatomy-details">
@@ -91,6 +95,6 @@ export default function AnatomyExplorer({lang='en'}){
         <button type="button" className="team-primary anatomy-book" onClick={()=>window.dispatchEvent(new CustomEvent('apfc:appointment',{detail:{service:'Physiotherapy'}}))}>{t(['Discuss with a physiotherapist','ফিজিওথেরাপিস্টের সঙ্গে আলোচনা করুন'])} <Arrow/></button>
       </div>
     </div>
-    <p className="anatomy-credit">{t(['Model: adult male educational anatomy reference, with seven source layers. Selected joint structures are included; not every anatomical structure is modeled.','মডেল: সাতটি স্তরসহ প্রাপ্তবয়স্ক পুরুষের শিক্ষামূলক অ্যানাটমি। সব গঠন অন্তর্ভুক্ত নয়।'])} <a href={license} target="_blank" rel="noopener noreferrer">Anatomy Explorer · Z-Anatomy</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a> · BodyParts3D © DBCLS (CC BY-SA 2.1 Japan per source credits); Z-Anatomy by Gauthier Kervyn and Marcin Zielinski; conversion by Anatomy Explorer (CC BY-SA 4.0).</p>
+    <p className="anatomy-credit">{t(['Model: adult male educational anatomy reference, with five progressively loaded source layers. Selected joint structures are included; not every anatomical structure is modeled.','মডেল: পাঁচটি স্তরসহ প্রাপ্তবয়স্ক পুরুষের শিক্ষামূলক অ্যানাটমি। সব গঠন অন্তর্ভুক্ত নয়।'])} <a href={license} target="_blank" rel="noopener noreferrer">Anatomy Explorer · Z-Anatomy</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a> · BodyParts3D © DBCLS (CC BY-SA 2.1 Japan per source credits); Z-Anatomy by Gauthier Kervyn and Marcin Zielinski; conversion by Anatomy Explorer (CC BY-SA 4.0).</p>
   </section>
 }

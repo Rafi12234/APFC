@@ -92,3 +92,8 @@
 @media(max-width:520px){.anatomy-view-modes{padding-inline:12px}.anatomy-stage{height:440px}}
 
 .anatomy-view-label{display:inline-flex;align-items:center;min-height:30px;padding:5px 12px;border-radius:100px;background:#d5e8ad;color:#183e35;font-size:12px;font-weight:650}
+
+/* The full-screen loader ends with the first real 3D geometry. Further files never hide the model. */
+.anatomy-background-status{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 16px;border-top:1px solid #d5e8ad35;color:#dce8db;font-size:11px;line-height:1.4}
+.anatomy-background-status progress{width:72px;height:5px;accent-color:#d5e8ad;flex-shrink:0}
+.anatomy-background-status button{background:transparent;color:#d5e8ad;border:0;text-decoration:underline;cursor:pointer;font:inherit}
