@@ -7,7 +7,7 @@ import Conditions from './components/Conditions.jsx'
 import ClinicalTeam from './components/ClinicalTeam.jsx'
 import Footer from './components/Footer.jsx'
 import CareSections, { TopInfo } from './components/CareSections.jsx'
-import './components/body-map.js'
+import AnatomyExplorer from './components/AnatomyExplorer.jsx'
 import './App.css'
 import './components/SiteMotion.css'
 import { useSectionMotion } from './components/useSectionMotion.js'
@@ -25,7 +25,7 @@ export default function App() {
         <Navbar lang={lang} />
         <main id="main-content">
           <Hero lang={lang} />
-          <apfc-body-map id="body-map" lang={lang} />
+          <AnatomyExplorer lang={lang} />
           <About lang={lang} />
           <Services lang={lang} />
           <Conditions lang={lang} />
