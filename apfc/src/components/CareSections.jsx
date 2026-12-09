@@ -8,16 +8,12 @@ const choose = (lang, pair) => pair[lang === 'bn' ? 1 : 0]
 const mapUrl = 'https://www.google.com/maps/search/?api=1&query=Joydebpur%2C%20Gazipur%2C%20Bangladesh'
 const demo = ['Prototype content · confirm details before publishing.', 'নমুনা তথ্য · প্রকাশের আগে যাচাই করুন।']
 
-export function ClinicInfo({lang, setLang}) {
+export function ClinicInfo({lang}) {
   const t = pair => choose(lang, pair)
   return <section className="clinic-info-section" aria-labelledby="clinic-info-title">
     <div className="clinic-info-panel">
       <div className="clinic-info-heading">
         <div><p className="clinic-info-kicker">{t(['Visit APFC','এপিএফসিতে আসুন'])}</p><h2 id="clinic-info-title">{t(['Here to help.','আপনার পাশে আছি।'])}</h2></div>
-        <div className="clinic-language" role="group" aria-label={t(['Website language','ওয়েবসাইটের ভাষা'])}>
-          <button type="button" aria-pressed={lang==='en'} onClick={()=>setLang('en')} lang="en">EN</button>
-          <button type="button" aria-pressed={lang==='bn'} onClick={()=>setLang('bn')} lang="bn">বাংলা</button>
-        </div>
       </div>
       <div className="clinic-info-grid">
         <a className="clinic-info-item" href="#contact">

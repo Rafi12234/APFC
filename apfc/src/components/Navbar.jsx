@@ -11,7 +11,7 @@ const links = [
 
 const appointmentUrl = '#contact'
 
-export default function Navbar({ lang = 'en' }) {
+export default function Navbar({ lang = 'en', setLang }) {
   const bn = lang === 'bn'
   const labels = { Home:'হোম', About:'পরিচিতি', Services:'সেবাসমূহ', Specialists:'বিশেষজ্ঞ', Contact:'যোগাযোগ' }
   const [open, setOpen] = useState(false)
@@ -72,6 +72,11 @@ export default function Navbar({ lang = 'en' }) {
           {links.map(link => <div key={link.label}>{renderLink(link)}</div>)}
         </nav>
         <div className="nav-actions">
+          <div className="nav-language" data-lang={lang} role="group" aria-label={bn ? 'ওয়েবসাইটের ভাষা' : 'Website language'}>
+            <span className="nav-language-indicator" aria-hidden="true" />
+            <button type="button" lang="en" aria-label="English" aria-pressed={!bn} onClick={() => setLang('en')}>EN</button>
+            <button type="button" lang="bn" aria-label="বাংলা" aria-pressed={bn} onClick={() => setLang('bn')}>বাংলা</button>
+          </div>
           <a className="nav-appointment" href={appointmentUrl}>{bn ? 'অ্যাপয়েন্টমেন্ট' : 'Book a visit'} <Arrow /></a>
           <button type="button" className="menu-toggle" ref={toggleRef} aria-label={open ? (bn ? 'মেনু বন্ধ করুন' : 'Close menu') : (bn ? 'মেনু খুলুন' : 'Open menu')} aria-expanded={open} aria-controls="mobile-navigation" onClick={() => setOpen(value => !value)}>
             <MenuIcon open={open} />

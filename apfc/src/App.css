@@ -119,3 +119,17 @@ a.nav-link:hover::after, .nav-link[aria-current]::after { transform: scaleX(1); 
 #main-content{--section-space:clamp(52px,6vw,112px);gap:var(--section-space);padding-bottom:var(--section-space)}
 #main-content>section{scroll-margin-top:24px}
 html[lang="bn"] .hero h1{letter-spacing:-.025em;line-height:1.24}
+
+/* Compact bilingual switch; keep the original single-row glass navbar. */
+.nav-language{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:102px;height:40px;flex:0 0 auto;padding:3px;border:1px solid #ffffff42;border-radius:999px;background:#ffffff0c;transition:border-color .25s ease,background .25s ease}
+.nav-language-indicator{position:absolute;inset:3px auto 3px 3px;width:calc((100% - 6px) / 2);border-radius:999px;background:#d5e8ad;box-shadow:0 2px 8px #081e2840;z-index:-1;transform:translateX(0);transition:transform .42s cubic-bezier(.22,.82,.25,1),box-shadow .3s ease;pointer-events:none}
+.nav-language[data-lang="bn"] .nav-language-indicator{transform:translateX(100%)}
+.nav-language button{display:grid;place-items:center;min-width:0;padding:0 3px;border:0;border-radius:999px;background:transparent;color:#f0f6ed;font-size:12px;line-height:1.25;font-weight:700;cursor:pointer;transition:color .3s ease,transform .18s ease}
+.nav-language button[aria-pressed="true"]{color:#173b2b}
+.nav-language button:active{transform:scale(.94)}
+.nav-language button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media(hover:hover){.nav-language:hover{border-color:#d5e8ad91;background:#ffffff16}.nav-language button[aria-pressed="false"]:hover{color:#d5e8ad}}
+@media(min-width:1060px){.nav-shell{gap:clamp(12px,1.5vw,20px)}.desktop-nav{gap:clamp(12px,1.55vw,24px)}.nav-actions{gap:10px}.nav-appointment{gap:9px;padding-inline:14px}}
+@media(max-width:600px){.nav-language{width:86px;height:36px}.nav-language button{font-size:11px}.nav-actions{gap:7px}}
+@media(max-width:375px){.nav-shell{padding-left:9px;gap:6px}.brand{gap:5px}.brand-symbol{width:30px;height:30px}.brand-symbol svg{width:24px;height:24px}.brand-name{font-size:22px}.brand-caption{font-size:7px}.nav-language{width:78px}.nav-actions{gap:5px}.menu-toggle{width:38px;height:38px}}
+@media(prefers-reduced-motion:reduce){.nav-language,.nav-language-indicator,.nav-language button{transition:none!important}}

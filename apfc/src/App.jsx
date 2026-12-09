@@ -21,10 +21,10 @@ export default function App() {
     <>
       <a className="skip-link" href="#main-content">{lang === 'bn' ? 'মূল বিষয়বস্তুতে যান' : 'Skip to content'}</a>
       <div className="apfc-page">
-        <Navbar lang={lang} />
+        <Navbar lang={lang} setLang={setLang} />
         <main id="main-content">
           <Hero lang={lang} />
-          <ClinicInfo lang={lang} setLang={setLang} />
+          <ClinicInfo lang={lang} />
           <AnatomyExplorer lang={lang} />
           <About lang={lang} />
           <Services lang={lang} />
